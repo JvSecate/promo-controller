@@ -79,7 +79,7 @@ function promo_controller_badges_page() {
 
 	$terms = get_terms( array( 'taxonomy' => 'product_tag', 'hide_empty' => false ) );
 	echo '<h2>' . esc_html__( 'Tag badges', 'promo-controller' ) . '</h2>';
-	echo '<p>' . esc_html__( 'When a product has several, the lowest priority number wins.', 'promo-controller' ) . '</p>';
+	echo '<p>' . esc_html__( 'A product shows up to two badges. Tag badges come first, lowest priority number on top.', 'promo-controller' ) . '</p>';
 	echo '<table class="widefat striped promoctl-list"><thead><tr>';
 	foreach ( array( __( 'Tag', 'promo-controller' ), __( 'Show', 'promo-controller' ), __( 'Badge text', 'promo-controller' ), $bg, $color, __( 'Priority', 'promo-controller' ) ) as $heading ) {
 		echo '<th>' . esc_html( $heading ) . '</th>';

@@ -82,7 +82,7 @@ msgid "Tag badges"
 msgstr ""
 
 #: includes/admin-badges.php:82
-msgid "When a product has several, the lowest priority number wins."
+msgid "A product shows up to two badges. Tag badges come first, lowest priority number on top."
 msgstr ""
 
 #: includes/admin-badges.php:84

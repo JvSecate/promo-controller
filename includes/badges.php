@@ -2,7 +2,7 @@
 /**
  * Product image badges.
  *
- * Left: one badge, by priority: tag badge, discount percentage (per product), "New".
+ * Left: up to two badges, in this order: tag badges, discount percentage (per product), "New".
  * Right: the badge of the first active promo page the product belongs to.
  */
 
@@ -175,35 +175,40 @@ function promo_controller_product_is_new( WC_Product $product ) {
 }
 
 /**
- * The left badge of a product.
+ * The left badges of a product, at most two, manual tag badges first.
  *
- * @return array{type:string,text:string,bg:string,color:string}|null type: tag, discount or new.
+ * @return array<int, array{type:string,text:string,bg:string,color:string}> type: tag, discount or new.
  */
-function promo_controller_left_badge( WC_Product $product ) {
-	$best = null;
+function promo_controller_left_badges( WC_Product $product ) {
+	$tags = array();
 	foreach ( $product->get_tag_ids() as $term_id ) {
 		$badge = promo_controller_tag_badge( $term_id );
-		if ( $badge['enabled'] && '' !== $badge['label'] && ( ! $best || $badge['priority'] < $best['priority'] ) ) {
-			$best = $badge;
+		if ( $badge['enabled'] && '' !== $badge['label'] ) {
+			$tags[] = $badge;
 		}
 	}
-	if ( $best ) {
-		return array( 'type' => 'tag', 'text' => $best['label'], 'bg' => $best['bg'], 'color' => $best['color'] );
+	usort( $tags, function ( $a, $b ) {
+		return $a['priority'] <=> $b['priority'];
+	} );
+
+	$badges = array();
+	foreach ( $tags as $badge ) {
+		$badges[] = array( 'type' => 'tag', 'text' => $badge['label'], 'bg' => $badge['bg'], 'color' => $badge['color'] );
 	}
 
 	$settings = promo_controller_badge_settings();
 	if ( 'yes' === $product->get_meta( '_promoctl_discount' ) ) {
 		$percent = promo_controller_discount_percent( $product );
 		if ( $percent > 0 ) {
-			return array( 'type' => 'discount', 'text' => '-' . $percent . '%', 'bg' => $settings['discount_bg'], 'color' => $settings['discount_color'] );
+			$badges[] = array( 'type' => 'discount', 'text' => '-' . $percent . '%', 'bg' => $settings['discount_bg'], 'color' => $settings['discount_color'] );
 		}
 	}
 
 	if ( promo_controller_product_is_new( $product ) ) {
-		return array( 'type' => 'new', 'text' => $settings['new_label'], 'bg' => $settings['new_bg'], 'color' => $settings['new_color'] );
+		$badges[] = array( 'type' => 'new', 'text' => $settings['new_label'], 'bg' => $settings['new_bg'], 'color' => $settings['new_color'] );
 	}
 
-	return null;
+	return array_slice( $badges, 0, 2 );
 }
 
 /** The right badge: from the first active page (lowest Order) with a badge and one of the product's tags. */
@@ -279,19 +284,17 @@ function promo_controller_badges_html( $product ) {
 	}
 
 	$html = '';
-	$left = promo_controller_left_badge( $product );
+	$left = promo_controller_left_badges( $product );
 	if ( $left ) {
 		$settings = promo_controller_badge_settings();
-		$style    = sprintf(
-			'background:%s;color:%s;left:%dpx;top:%dpx',
-			$left['bg'],
-			$left['color'],
-			$settings['left_x'],
-			$settings['left_y']
-		);
-		// Away from the edge the badge becomes a floating box with even padding.
-		$class = 'promoctl-badge promoctl-badge--left' . ( $settings['left_x'] ? ' is-offset' : '' );
-		$html .= '<span class="' . $class . '" style="' . esc_attr( $style ) . '">' . esc_html( $left['text'] ) . '</span>';
+		// Away from the edge the badges become floating boxes with even padding.
+		$class = 'promoctl-badges-left' . ( $settings['left_x'] ? ' is-offset' : '' );
+		$html .= '<span class="' . $class . '" style="' . esc_attr( sprintf( 'left:%dpx;top:%dpx', $settings['left_x'], $settings['left_y'] ) ) . '">';
+		foreach ( $left as $badge ) {
+			$style = 'background:' . $badge['bg'] . ';color:' . $badge['color'];
+			$html .= '<span class="promoctl-badge promoctl-badge--left" style="' . esc_attr( $style ) . '">' . esc_html( $badge['text'] ) . '</span>';
+		}
+		$html .= '</span>';
 	}
 
 	$right = promo_controller_right_badge( $product );

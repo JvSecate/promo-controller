@@ -47,11 +47,24 @@
   pointer-events: none;
 }
 
+.promoctl-badges-left {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 48%;
+  pointer-events: none;
+}
+
 .promoctl-badge--left {
+  position: static;
+  max-width: 100%;
   padding: 7px 14px 7px 12px;
 }
 
-.promoctl-badge--left.is-offset {
+.promoctl-badges-left.is-offset .promoctl-badge--left {
   padding: 6px 10px;
 }
 
