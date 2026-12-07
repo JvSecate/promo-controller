@@ -1,0 +1,146 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Promo Controller 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: promo-controller.php includes/admin.php:14 includes/admin.php:15
+msgid "Promo Controller"
+msgstr ""
+
+#: promo-controller.php
+msgid "Manages WooCommerce storefront banners and category images from one place."
+msgstr ""
+
+#: promo-controller.php
+msgid "Jv Secate"
+msgstr ""
+
+#: includes/admin.php:24 includes/admin.php:25 includes/admin.php:149
+msgid "Banners"
+msgstr ""
+
+#: includes/admin.php:63
+msgid "You cannot edit this item."
+msgstr ""
+
+#: includes/admin.php:105
+msgid "All banners"
+msgstr ""
+
+#: includes/admin.php:107
+msgid "Saved."
+msgstr ""
+
+#: includes/admin.php:117 includes/admin.php:121 includes/admin.php:181
+msgid "Category image"
+msgstr ""
+
+#: includes/admin.php:145
+msgid "Video"
+msgstr ""
+
+#: includes/admin.php:165 includes/admin.php:181
+msgid "Name"
+msgstr ""
+
+#: includes/admin.php:165 includes/banners.php:234
+msgid "Banner"
+msgstr ""
+
+#: includes/admin.php:180
+msgid "Product categories"
+msgstr ""
+
+#: includes/banners.php:39
+msgid "Banner above the title"
+msgstr ""
+
+#: includes/banners.php:40
+msgid "Banner below the title and filters"
+msgstr ""
+
+#: includes/banners.php:143
+msgid "Banner aspect ratio"
+msgstr ""
+
+#: includes/banners.php:150
+msgid "Custom ratio (width:height)"
+msgstr ""
+
+#: includes/banners.php:156
+msgid "Banner link URL"
+msgstr ""
+
+#: includes/media.php:17
+msgid "Desktop banner"
+msgstr ""
+
+#: includes/media.php:18
+msgid "Wide image, for example 1920×320."
+msgstr ""
+
+#: includes/media.php:23
+msgid "Mobile banner"
+msgstr ""
+
+#: includes/media.php:24
+msgid "For example 1080×540. Optional: the desktop banner is used when empty."
+msgstr ""
+
+#: includes/media.php:29
+msgid "Desktop banner video"
+msgstr ""
+
+#: includes/media.php:30
+msgid "MP4 (H.264) or WebM, no audio, up to 6 MB. Optional: plays in a loop over the banner image."
+msgstr ""
+
+#: includes/media.php:35
+msgid "Mobile banner video"
+msgstr ""
+
+#: includes/media.php:36
+msgid "MP4 (H.264) or WebM, no audio, up to 3 MB. Optional: the desktop video is used when empty."
+msgstr ""
+
+#: includes/media.php:109 includes/media.php:126
+msgid "Choose video"
+msgstr ""
+
+#: includes/media.php:109 includes/media.php:125
+msgid "Choose image"
+msgstr ""
+
+#: includes/media.php:110
+msgid "Remove"
+msgstr ""
+
+#: includes/media.php:127
+msgid "Use this file"
+msgstr ""
+
+#: includes/media.php:128
+msgid "Nothing selected"
+msgstr ""
+
+#: includes/media.php:130
+msgid "This file is %s. It will make the page slow: export a smaller file."
+msgstr ""
+
+#: includes/media.php:131
+msgid "This browser cannot play this video. It is probably HEVC/H.265 or another unsupported codec: export it again as MP4 H.264."
+msgstr ""
+
+#: includes/media.php:132
+msgid "Use MP4 (H.264) for videos. Other formats do not play on every device."
+msgstr ""
+
+#: includes/media.php:139
+msgid "Automatic (current height)"
+msgstr ""
+
+#: includes/media.php:145
+msgid "Custom"
+msgstr ""

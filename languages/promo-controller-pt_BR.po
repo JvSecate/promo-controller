@@ -1,0 +1,148 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Promo Controller 0.1.0\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: promo-controller.php includes/admin.php:14 includes/admin.php:15
+msgid "Promo Controller"
+msgstr "Promo Controller"
+
+#: promo-controller.php
+msgid "Manages WooCommerce storefront banners and category images from one place."
+msgstr "Gerencia os banners da loja WooCommerce e as imagens de categoria em um só lugar."
+
+#: promo-controller.php
+msgid "Jv Secate"
+msgstr "Jv Secate"
+
+#: includes/admin.php:24 includes/admin.php:25 includes/admin.php:149
+msgid "Banners"
+msgstr "Banners"
+
+#: includes/admin.php:63
+msgid "You cannot edit this item."
+msgstr "Você não pode editar este item."
+
+#: includes/admin.php:105
+msgid "All banners"
+msgstr "Todos os banners"
+
+#: includes/admin.php:107
+msgid "Saved."
+msgstr "Salvo."
+
+#: includes/admin.php:117 includes/admin.php:121 includes/admin.php:181
+msgid "Category image"
+msgstr "Imagem da categoria"
+
+#: includes/admin.php:145
+msgid "Video"
+msgstr "Vídeo"
+
+#: includes/admin.php:165 includes/admin.php:181
+msgid "Name"
+msgstr "Nome"
+
+#: includes/admin.php:165 includes/banners.php:234
+msgid "Banner"
+msgstr "Banner"
+
+#: includes/admin.php:180
+msgid "Product categories"
+msgstr "Categorias de produto"
+
+#: includes/banners.php:39
+msgid "Banner above the title"
+msgstr "Banner acima do título"
+
+#: includes/banners.php:40
+msgid "Banner below the title and filters"
+msgstr "Banner abaixo do título e dos filtros"
+
+#: includes/banners.php:143
+msgid "Banner aspect ratio"
+msgstr "Proporção do banner"
+
+#: includes/banners.php:150
+msgid "Custom ratio (width:height)"
+msgstr "Proporção personalizada (largura:altura)"
+
+#: includes/banners.php:156
+msgid "Banner link URL"
+msgstr "URL do link do banner"
+
+#: includes/media.php:17
+msgid "Desktop banner"
+msgstr "Banner para computador"
+
+#: includes/media.php:18
+msgid "Wide image, for example 1920×320."
+msgstr "Imagem larga, por exemplo 1920×320."
+
+#: includes/media.php:23
+msgid "Mobile banner"
+msgstr "Banner para celular"
+
+#: includes/media.php:24
+msgid "For example 1080×540. Optional: the desktop banner is used when empty."
+msgstr "Por exemplo 1080×540. Opcional: quando vazio, usa o banner para computador."
+
+#: includes/media.php:29
+msgid "Desktop banner video"
+msgstr "Vídeo do banner para computador"
+
+#: includes/media.php:30
+msgid "MP4 (H.264) or WebM, no audio, up to 6 MB. Optional: plays in a loop over the banner image."
+msgstr "MP4 (H.264) ou WebM, sem áudio, até 6 MB. Opcional: toca em repetição sobre a imagem do banner."
+
+#: includes/media.php:35
+msgid "Mobile banner video"
+msgstr "Vídeo do banner para celular"
+
+#: includes/media.php:36
+msgid "MP4 (H.264) or WebM, no audio, up to 3 MB. Optional: the desktop video is used when empty."
+msgstr "MP4 (H.264) ou WebM, sem áudio, até 3 MB. Opcional: quando vazio, usa o vídeo para computador."
+
+#: includes/media.php:109 includes/media.php:126
+msgid "Choose video"
+msgstr "Escolher vídeo"
+
+#: includes/media.php:109 includes/media.php:125
+msgid "Choose image"
+msgstr "Escolher imagem"
+
+#: includes/media.php:110
+msgid "Remove"
+msgstr "Remover"
+
+#: includes/media.php:127
+msgid "Use this file"
+msgstr "Usar este arquivo"
+
+#: includes/media.php:128
+msgid "Nothing selected"
+msgstr "Nada selecionado"
+
+#: includes/media.php:130
+msgid "This file is %s. It will make the page slow: export a smaller file."
+msgstr "Este arquivo tem %s. Ele vai deixar a página lenta: exporte um arquivo menor."
+
+#: includes/media.php:131
+msgid "This browser cannot play this video. It is probably HEVC/H.265 or another unsupported codec: export it again as MP4 H.264."
+msgstr "Este navegador não consegue reproduzir o vídeo. Provavelmente é HEVC/H.265 ou outro codec não suportado: exporte novamente como MP4 H.264."
+
+#: includes/media.php:132
+msgid "Use MP4 (H.264) for videos. Other formats do not play on every device."
+msgstr "Use MP4 (H.264) para vídeos. Outros formatos não tocam em todos os aparelhos."
+
+#: includes/media.php:139
+msgid "Automatic (current height)"
+msgstr "Automática (altura atual)"
+
+#: includes/media.php:145
+msgid "Custom"
+msgstr "Personalizada"

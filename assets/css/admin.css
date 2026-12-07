@@ -1,0 +1,80 @@
+/* Media pickers and banner lists. */
+.promoctl-media-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 8px 0;
+}
+
+.promoctl-media {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid #dcdcde;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.promoctl-media__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #f0f0f1 repeating-conic-gradient(#e5e5e5 0% 25%, transparent 0% 50%) 50% / 16px 16px;
+}
+
+.promoctl-media__preview img,
+.promoctl-media__preview video {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+.promoctl-media__empty {
+  color: #787c82;
+}
+
+.promoctl-media__info,
+.promoctl-media__warning,
+.promoctl-media p,
+.promoctl-media .description {
+  margin: 0;
+}
+
+.promoctl-media__info {
+  color: #50575e;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.promoctl-media__warning {
+  padding: 6px 8px;
+  border-left: 4px solid #d63638;
+  background: #fcf0f1;
+  color: #8a2424;
+  font-size: 12px;
+}
+
+.promoctl-media [hidden] {
+  display: none;
+}
+
+.promoctl-list {
+  max-width: 920px;
+  margin-bottom: 24px;
+}
+
+.promoctl-list td {
+  vertical-align: middle;
+}
+
+.promoctl-thumb {
+  width: 80px;
+  height: 48px;
+  object-fit: cover;
+}
