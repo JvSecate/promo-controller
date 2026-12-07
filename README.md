@@ -1,8 +1,12 @@
 # Promo Controller
 
-WooCommerce plugin that manages storefront banners and category images from one menu.
+WooCommerce plugin for promo and collection pages, storefront banners and category images.
 
 ## Admin
+
+**Promo Controller → Pages** creates special offer and collection pages. Each page has a type, an address, product tags (a product needs any of them), optional start and end dates, and banners above and below the title. Pages use the theme's WooCommerce product archive template. An `outlet` tag and page are created on first run.
+
+**Promo Controller → Settings** sets the address base of each page type.
 
 **Promo Controller → Banners** lists every banner and category image. The product category screen and the edit screen of registered post types edit the same data.
 
@@ -14,7 +18,7 @@ Check each function with `function_exists()` so the theme works without the plug
 
 ### `promo_controller_get_banner( $type, $id, $position = '' )`
 
-`$type` is `term` (positions `above`, `below`) or `post` (no position). Returns the filled fields only:
+`$type` is `term` or `page` (positions `above`, `below`), or `post` (no position). Returns the filled fields only:
 
 ```php
 array(
@@ -35,13 +39,45 @@ The wrapper has the class `promoctl-banner`. With a ratio it also has `has-banne
 
 ### `promo_controller_render_listing_banner( $position, $args = array() )`
 
-Prints the banner of the product category being viewed.
+Prints the banner of the promo page or product category being viewed.
+
+## Pages API
+
+### `promo_controller_get_pages( $args = array() )`
+
+`$args`: `type` (`promo`, `collection` or empty for both), `active` (default `true`: published and within its dates). Ordered by the page's Order field, then title.
+
+```php
+array(
+	array(
+		'id'          => 21,
+		'type'        => 'promo',          // or 'collection'
+		'title'       => 'Outlet',
+		'slug'        => 'outlet',
+		'url'         => 'https://example.com/offers/outlet/',
+		'description' => '',               // HTML
+		'tags'        => array( 7 ),       // product_tag term IDs
+		'start'       => '',               // Y-m-d or empty
+		'end'         => '',
+		'priority'    => 0,
+		'active'      => true,
+	),
+)
+```
+
+### `promo_controller_get_default_page()`
+
+The outlet page in the same shape, or `null` when removed or inactive.
+
+### `promo_controller_current_page()`
+
+The page behind the listing being viewed, or `null`.
 
 ## Filters
 
 ### `promo_controller_banner_post_types`
 
-Adds a banner to post types. `meta` maps banner fields to existing meta keys; missing fields use `_promoctl_{field}`.
+Adds a banner to post types. `meta` maps banner fields to existing meta keys; missing fields use `_promoctl_{field}`. `extras` picks from `ratio` and `url` (default both). `slots` overrides the `label` and `help` of a media slot.
 
 ```php
 add_filter( 'promo_controller_banner_post_types', function ( $types ) {

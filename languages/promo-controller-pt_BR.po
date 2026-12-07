@@ -12,66 +12,130 @@ msgid "Promo Controller"
 msgstr "Promo Controller"
 
 #: promo-controller.php
-msgid "Manages WooCommerce storefront banners and category images from one place."
-msgstr "Gerencia os banners da loja WooCommerce e as imagens de categoria em um só lugar."
+msgid "Promo and collection pages, storefront banners and category images for WooCommerce."
+msgstr "Páginas de ofertas e coleções, banners da loja e imagens de categoria para WooCommerce."
 
 #: promo-controller.php
 msgid "Jv Secate"
 msgstr "Jv Secate"
 
-#: includes/admin.php:24 includes/admin.php:25 includes/admin.php:149
+#: includes/admin-pages.php:12
+msgid "Page settings"
+msgstr "Configurações da página"
+
+#: includes/admin-pages.php:13 includes/admin.php:24 includes/admin.php:25 includes/admin.php:158
 msgid "Banners"
 msgstr "Banners"
 
-#: includes/admin.php:63
-msgid "You cannot edit this item."
-msgstr "Você não pode editar este item."
+#: includes/admin-pages.php:22 includes/admin-pages.php:112
+msgid "Type"
+msgstr "Tipo"
 
-#: includes/admin.php:105
-msgid "All banners"
-msgstr "Todos os banners"
+#: includes/admin-pages.php:30
+msgid "Address (slug)"
+msgstr "Endereço (slug)"
 
-#: includes/admin.php:107
+#: includes/admin-pages.php:38
+msgid "Product tags"
+msgstr "Tags de produto"
+
+#: includes/admin-pages.php:39
+msgid "The page lists products that have any of these tags."
+msgstr "A página lista os produtos que tenham qualquer uma destas tags."
+
+#: includes/admin-pages.php:50
+msgid "New tags, separated by commas"
+msgstr "Novas tags, separadas por vírgulas"
+
+#: includes/admin-pages.php:53
+msgid "Start date (optional)"
+msgstr "Data de início (opcional)"
+
+#: includes/admin-pages.php:54
+msgid "End date (optional, included)"
+msgstr "Data de término (opcional, incluída)"
+
+#: includes/admin-pages.php:113
+msgid "Visible today"
+msgstr "Visível hoje"
+
+#: includes/admin-pages.php:114
+msgid "Address"
+msgstr "Endereço"
+
+#: includes/admin-pages.php:124
+msgid "Yes"
+msgstr "Sim"
+
+#: includes/admin-pages.php:124
+msgid "No"
+msgstr "Não"
+
+#: includes/admin-pages.php:140 includes/admin-pages.php:141 includes/admin-pages.php:153
+msgid "Settings"
+msgstr "Configurações"
+
+#: includes/admin-pages.php:159 includes/admin.php:113
 msgid "Saved."
 msgstr "Salvo."
 
-#: includes/admin.php:117 includes/admin.php:121 includes/admin.php:181
+#: includes/admin-pages.php:167
+msgid "Address base of special offers"
+msgstr "Base do endereço das ofertas especiais"
+
+#: includes/admin-pages.php:168
+msgid "Address base of collections"
+msgstr "Base do endereço das coleções"
+
+#: includes/admin.php:67
+msgid "You cannot edit this item."
+msgstr "Você não pode editar este item."
+
+#: includes/admin.php:111
+msgid "All banners"
+msgstr "Todos os banners"
+
+#: includes/admin.php:123 includes/admin.php:127 includes/admin.php:205
 msgid "Category image"
 msgstr "Imagem da categoria"
 
-#: includes/admin.php:145
+#: includes/admin.php:154
 msgid "Video"
 msgstr "Vídeo"
 
-#: includes/admin.php:165 includes/admin.php:181
+#: includes/admin.php:174 includes/admin.php:190 includes/admin.php:205
 msgid "Name"
 msgstr "Nome"
 
-#: includes/admin.php:165 includes/banners.php:234
+#: includes/admin.php:174 includes/banners.php:271
 msgid "Banner"
 msgstr "Banner"
 
-#: includes/admin.php:180
+#: includes/admin.php:189 includes/pages.php:42
+msgid "Promo pages"
+msgstr "Páginas promocionais"
+
+#: includes/admin.php:204
 msgid "Product categories"
 msgstr "Categorias de produto"
 
-#: includes/banners.php:39
+#: includes/banners.php:47
 msgid "Banner above the title"
 msgstr "Banner acima do título"
 
-#: includes/banners.php:40
+#: includes/banners.php:48
 msgid "Banner below the title and filters"
 msgstr "Banner abaixo do título e dos filtros"
 
-#: includes/banners.php:143
+#: includes/banners.php:165
 msgid "Banner aspect ratio"
 msgstr "Proporção do banner"
 
-#: includes/banners.php:150
+#: includes/banners.php:172
 msgid "Custom ratio (width:height)"
 msgstr "Proporção personalizada (largura:altura)"
 
-#: includes/banners.php:156
+#: includes/banners.php:181
 msgid "Banner link URL"
 msgstr "URL do link do banner"
 
@@ -146,3 +210,45 @@ msgstr "Automática (altura atual)"
 #: includes/media.php:145
 msgid "Custom"
 msgstr "Personalizada"
+
+#: includes/pages.php:18
+msgid "Special offer"
+msgstr "Oferta especial"
+
+#: includes/pages.php:19
+msgid "Collection"
+msgstr "Coleção"
+
+#: includes/pages.php:43
+msgid "Promo page"
+msgstr "Página promocional"
+
+#: includes/pages.php:44
+msgid "Add page"
+msgstr "Adicionar página"
+
+#: includes/pages.php:45
+msgid "Add promo or collection page"
+msgstr "Adicionar página de oferta ou coleção"
+
+#: includes/pages.php:46
+msgid "Edit page"
+msgstr "Editar página"
+
+#: includes/pages.php:47
+msgid "Pages"
+msgstr "Páginas"
+
+#: includes/pages.php:48
+msgid "No pages found."
+msgstr "Nenhuma página encontrada."
+
+#: includes/pages.php
+msgctxt "URL base"
+msgid "offers"
+msgstr "ofertas"
+
+#: includes/pages.php
+msgctxt "URL base"
+msgid "collections"
+msgstr "colecoes"

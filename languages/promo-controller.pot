@@ -10,66 +10,130 @@ msgid "Promo Controller"
 msgstr ""
 
 #: promo-controller.php
-msgid "Manages WooCommerce storefront banners and category images from one place."
+msgid "Promo and collection pages, storefront banners and category images for WooCommerce."
 msgstr ""
 
 #: promo-controller.php
 msgid "Jv Secate"
 msgstr ""
 
-#: includes/admin.php:24 includes/admin.php:25 includes/admin.php:149
+#: includes/admin-pages.php:12
+msgid "Page settings"
+msgstr ""
+
+#: includes/admin-pages.php:13 includes/admin.php:24 includes/admin.php:25 includes/admin.php:158
 msgid "Banners"
 msgstr ""
 
-#: includes/admin.php:63
-msgid "You cannot edit this item."
+#: includes/admin-pages.php:22 includes/admin-pages.php:112
+msgid "Type"
 msgstr ""
 
-#: includes/admin.php:105
-msgid "All banners"
+#: includes/admin-pages.php:30
+msgid "Address (slug)"
 msgstr ""
 
-#: includes/admin.php:107
+#: includes/admin-pages.php:38
+msgid "Product tags"
+msgstr ""
+
+#: includes/admin-pages.php:39
+msgid "The page lists products that have any of these tags."
+msgstr ""
+
+#: includes/admin-pages.php:50
+msgid "New tags, separated by commas"
+msgstr ""
+
+#: includes/admin-pages.php:53
+msgid "Start date (optional)"
+msgstr ""
+
+#: includes/admin-pages.php:54
+msgid "End date (optional, included)"
+msgstr ""
+
+#: includes/admin-pages.php:113
+msgid "Visible today"
+msgstr ""
+
+#: includes/admin-pages.php:114
+msgid "Address"
+msgstr ""
+
+#: includes/admin-pages.php:124
+msgid "Yes"
+msgstr ""
+
+#: includes/admin-pages.php:124
+msgid "No"
+msgstr ""
+
+#: includes/admin-pages.php:140 includes/admin-pages.php:141 includes/admin-pages.php:153
+msgid "Settings"
+msgstr ""
+
+#: includes/admin-pages.php:159 includes/admin.php:113
 msgid "Saved."
 msgstr ""
 
-#: includes/admin.php:117 includes/admin.php:121 includes/admin.php:181
+#: includes/admin-pages.php:167
+msgid "Address base of special offers"
+msgstr ""
+
+#: includes/admin-pages.php:168
+msgid "Address base of collections"
+msgstr ""
+
+#: includes/admin.php:67
+msgid "You cannot edit this item."
+msgstr ""
+
+#: includes/admin.php:111
+msgid "All banners"
+msgstr ""
+
+#: includes/admin.php:123 includes/admin.php:127 includes/admin.php:205
 msgid "Category image"
 msgstr ""
 
-#: includes/admin.php:145
+#: includes/admin.php:154
 msgid "Video"
 msgstr ""
 
-#: includes/admin.php:165 includes/admin.php:181
+#: includes/admin.php:174 includes/admin.php:190 includes/admin.php:205
 msgid "Name"
 msgstr ""
 
-#: includes/admin.php:165 includes/banners.php:234
+#: includes/admin.php:174 includes/banners.php:271
 msgid "Banner"
 msgstr ""
 
-#: includes/admin.php:180
+#: includes/admin.php:189 includes/pages.php:42
+msgid "Promo pages"
+msgstr ""
+
+#: includes/admin.php:204
 msgid "Product categories"
 msgstr ""
 
-#: includes/banners.php:39
+#: includes/banners.php:47
 msgid "Banner above the title"
 msgstr ""
 
-#: includes/banners.php:40
+#: includes/banners.php:48
 msgid "Banner below the title and filters"
 msgstr ""
 
-#: includes/banners.php:143
+#: includes/banners.php:165
 msgid "Banner aspect ratio"
 msgstr ""
 
-#: includes/banners.php:150
+#: includes/banners.php:172
 msgid "Custom ratio (width:height)"
 msgstr ""
 
-#: includes/banners.php:156
+#: includes/banners.php:181
 msgid "Banner link URL"
 msgstr ""
 
@@ -143,4 +207,46 @@ msgstr ""
 
 #: includes/media.php:145
 msgid "Custom"
+msgstr ""
+
+#: includes/pages.php:18
+msgid "Special offer"
+msgstr ""
+
+#: includes/pages.php:19
+msgid "Collection"
+msgstr ""
+
+#: includes/pages.php:43
+msgid "Promo page"
+msgstr ""
+
+#: includes/pages.php:44
+msgid "Add page"
+msgstr ""
+
+#: includes/pages.php:45
+msgid "Add promo or collection page"
+msgstr ""
+
+#: includes/pages.php:46
+msgid "Edit page"
+msgstr ""
+
+#: includes/pages.php:47
+msgid "Pages"
+msgstr ""
+
+#: includes/pages.php:48
+msgid "No pages found."
+msgstr ""
+
+#: includes/pages.php
+msgctxt "URL base"
+msgid "offers"
+msgstr ""
+
+#: includes/pages.php
+msgctxt "URL base"
+msgid "collections"
 msgstr ""

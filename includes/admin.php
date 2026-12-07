@@ -28,7 +28,7 @@ add_action( 'admin_menu', function () {
 		'promo_controller_banners_page'
 	);
 	add_action( 'load-' . $hook, 'promo_controller_enqueue_media_assets' );
-} );
+}, 9 ); // Before WordPress adds the post type submenu, so Banners stays first.
 
 function promo_controller_edit_url( $type, $id ) {
 	return add_query_arg(
@@ -49,9 +49,13 @@ function promo_controller_requested_target( $type, $id ) {
 		return $term instanceof WP_Term && current_user_can( 'manage_product_terms' ) ? $term : null;
 	}
 
-	$post = 'post' === $type ? get_post( $id ) : null;
+	$post = in_array( $type, array( 'post', 'page' ), true ) ? get_post( $id ) : null;
+	if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) ) {
+		return null;
+	}
+	$allowed = 'page' === $type ? PROMO_CONTROLLER_POST_TYPE === $post->post_type : isset( promo_controller_banner_post_types()[ $post->post_type ] );
 
-	return $post && isset( promo_controller_banner_post_types()[ $post->post_type ] ) && current_user_can( 'edit_post', $post->ID ) ? $post : null;
+	return $allowed ? $post : null;
 }
 
 add_action( 'admin_post_promoctl_save_banners', function () {
@@ -65,17 +69,19 @@ add_action( 'admin_post_promoctl_save_banners', function () {
 
 	$input = isset( $_POST['promoctl_banner'] ) ? (array) wp_unslash( $_POST['promoctl_banner'] ) : array();
 
-	if ( 'term' === $type ) {
+	if ( 'post' !== $type ) {
 		foreach ( array_keys( promo_controller_term_banner_positions() ) as $position ) {
-			promo_controller_save_banner( 'term', $id, $position, (array) ( $input[ $position ] ?? array() ) );
+			promo_controller_save_banner( $type, $id, $position, (array) ( $input[ $position ] ?? array() ) );
 		}
+	}
 
+	if ( 'term' === $type ) {
 		// Same term meta WooCommerce uses for the category image.
 		$image = isset( $_POST['promoctl_category_image'] ) ? absint( $_POST['promoctl_category_image'] ) : 0;
 		promo_controller_is_valid_media( 'image', $image )
 			? update_term_meta( $id, 'thumbnail_id', $image )
 			: delete_term_meta( $id, 'thumbnail_id' );
-	} else {
+	} elseif ( 'post' === $type ) {
 		promo_controller_save_banner( 'post', $id, '', $input );
 	}
 
@@ -121,12 +127,15 @@ function promo_controller_banner_edit_view( $type, $item ) {
 			'label' => __( 'Category image', 'promo-controller' ),
 		) );
 		echo '</div>';
+	}
+
+	if ( 'post' === $type ) {
+		promo_controller_post_banner_fields( $item );
+	} else {
 		foreach ( promo_controller_term_banner_positions() as $position => $heading ) {
 			echo '<h2>' . esc_html( $heading ) . '</h2>';
-			promo_controller_banner_fields( 'promoctl_banner[' . $position . ']', promo_controller_get_banner( 'term', $id, $position ) );
+			promo_controller_banner_fields( 'promoctl_banner[' . $position . ']', promo_controller_get_banner( $type, $id, $position ) );
 		}
-	} else {
-		promo_controller_banner_fields( 'promoctl_banner', promo_controller_get_banner( 'post', $id ) );
 	}
 
 	submit_button();
@@ -176,6 +185,21 @@ function promo_controller_banner_list_view() {
 
 	$terms     = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false ) );
 	$positions = promo_controller_term_banner_positions();
+
+	echo '<h2>' . esc_html__( 'Promo pages', 'promo-controller' ) . '</h2>';
+	echo '<table class="widefat striped promoctl-list"><thead><tr><th>' . esc_html__( 'Name', 'promo-controller' ) . '</th>';
+	foreach ( $positions as $heading ) {
+		echo '<th>' . esc_html( $heading ) . '</th>';
+	}
+	echo '</tr></thead><tbody>';
+	foreach ( promo_controller_get_pages( array( 'active' => false ) ) as $page ) {
+		printf( '<tr><td><a href="%s">%s</a></td>', esc_url( promo_controller_edit_url( 'page', $page['id'] ) ), esc_html( $page['title'] ) );
+		foreach ( array_keys( $positions ) as $position ) {
+			echo '<td>' . promo_controller_banner_thumb( promo_controller_get_banner( 'page', $page['id'], $position ) ) . '</td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</tr>';
+	}
+	echo '</tbody></table>';
 
 	echo '<h2>' . esc_html__( 'Product categories', 'promo-controller' ) . '</h2>';
 	echo '<table class="widefat striped promoctl-list"><thead><tr><th>' . esc_html__( 'Name', 'promo-controller' ) . '</th><th>' . esc_html__( 'Category image', 'promo-controller' ) . '</th>';

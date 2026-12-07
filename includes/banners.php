@@ -2,9 +2,9 @@
 /**
  * Banner targets, storage, rendering and the fields on the native edit screens.
  *
- * A target is a product category (positions "above" and "below") or a post of a
- * type registered through the promo_controller_banner_post_types filter
- * (single position ""). The plugin menu and the native screens read and write
+ * A target is a product category or a promo page (positions "above" and "below"),
+ * or a post of a type registered through the promo_controller_banner_post_types
+ * filter (single position ""). The plugin menu and the native screens read and write
  * the same meta, so they cannot drift apart.
  */
 
@@ -16,19 +16,27 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Post types that carry one banner.
  *
  * Filter promo_controller_banner_post_types:
- *   array( 'post_type' => array( 'meta' => array( field => meta key ) ) )
- * Fields: desktop_image, mobile_image, desktop_video, mobile_video, ratio, url.
- * Missing fields use _promoctl_{field}.
+ *   array( 'post_type' => array(
+ *       'meta'   => array( field => meta key ),
+ *       'extras' => array( 'ratio', 'url' ),
+ *       'slots'  => array( slot => array( 'label' => '', 'help' => '' ) ),
+ *   ) )
+ * Fields without a meta key use _promoctl_{field}.
  */
 function promo_controller_banner_post_types() {
 	$types = array();
 
 	foreach ( (array) apply_filters( 'promo_controller_banner_post_types', array() ) as $post_type => $config ) {
-		$meta = array();
-		foreach ( array_merge( array_keys( promo_controller_media_slots() ), array( 'ratio', 'url' ) ) as $field ) {
+		$extras = (array) ( $config['extras'] ?? array( 'ratio', 'url' ) );
+		$meta   = array();
+		foreach ( array_merge( array( 'desktop_image', 'mobile_image', 'desktop_video', 'mobile_video' ), $extras ) as $field ) {
 			$meta[ $field ] = $config['meta'][ $field ] ?? '_promoctl_' . $field;
 		}
-		$types[ sanitize_key( $post_type ) ] = array( 'meta' => $meta );
+		$types[ sanitize_key( $post_type ) ] = array(
+			'meta'   => $meta,
+			'extras' => $extras,
+			'slots'  => (array) ( $config['slots'] ?? array() ),
+		);
 	}
 
 	return $types;
@@ -48,9 +56,9 @@ function promo_controller_term_banner_meta_key( $position ) {
 /**
  * Stored banner of a target.
  *
- * @param string $type     "term" or "post".
+ * @param string $type     "term", "page" or "post".
  * @param int    $id       Term or post ID.
- * @param string $position "above" or "below" for terms, "" for posts.
+ * @param string $position "above" or "below" for terms and pages, "" for posts.
  * @return array Empty fields are omitted.
  */
 function promo_controller_get_banner( $type, $id, $position = '' ) {
@@ -61,6 +69,12 @@ function promo_controller_get_banner( $type, $id, $position = '' ) {
 
 	if ( 'term' === $type ) {
 		$banner = get_term_meta( $id, promo_controller_term_banner_meta_key( $position ), true );
+
+		return is_array( $banner ) ? array_filter( $banner ) : array();
+	}
+
+	if ( 'page' === $type ) {
+		$banner = get_post_meta( $id, '_promoctl_banner_' . $position, true );
 
 		return is_array( $banner ) ? array_filter( $banner ) : array();
 	}
@@ -114,6 +128,12 @@ function promo_controller_save_banner( $type, $id, $position, array $raw ) {
 		return;
 	}
 
+	if ( 'page' === $type ) {
+		$key = '_promoctl_banner_' . $position;
+		$banner ? update_post_meta( $id, $key, $banner ) : delete_post_meta( $id, $key );
+		return;
+	}
+
 	$types     = promo_controller_banner_post_types();
 	$post_type = get_post_type( $id );
 	if ( ! isset( $types[ $post_type ] ) ) {
@@ -126,9 +146,10 @@ function promo_controller_save_banner( $type, $id, $position, array $raw ) {
 }
 
 /** Admin inputs of one banner, submitted as $name[field]. */
-function promo_controller_banner_fields( $name, array $banner ) {
+function promo_controller_banner_fields( $name, array $banner, array $extras = array( 'ratio', 'url' ), array $slots = array() ) {
 	echo '<div class="promoctl-media-grid">';
 	foreach ( promo_controller_media_slots() as $slot => $config ) {
+		$config = array_merge( $config, $slots[ $slot ] ?? array() );
 		promo_controller_media_field( array_merge( $config, array(
 			'name'  => $name . '[' . $slot . ']',
 			'value' => $banner[ $slot ] ?? 0,
@@ -136,27 +157,38 @@ function promo_controller_banner_fields( $name, array $banner ) {
 	}
 	echo '</div>';
 
-	$ratio    = promo_controller_sanitize_ratio( $banner['ratio'] ?? '' );
-	$options  = promo_controller_ratio_options();
-	$selected = isset( $options[ $ratio ] ) ? $ratio : 'custom';
+	if ( in_array( 'ratio', $extras, true ) ) {
+		$ratio    = promo_controller_sanitize_ratio( $banner['ratio'] ?? '' );
+		$options  = promo_controller_ratio_options();
+		$selected = isset( $options[ $ratio ] ) ? $ratio : 'custom';
 
-	echo '<p><label><strong>' . esc_html__( 'Banner aspect ratio', 'promo-controller' ) . '</strong><br><select name="' . esc_attr( $name ) . '[ratio]">';
-	foreach ( $options as $option => $label ) {
-		printf( '<option value="%s" %s>%s</option>', esc_attr( $option ), selected( $selected, $option, false ), esc_html( $label ) );
+		echo '<p><label><strong>' . esc_html__( 'Banner aspect ratio', 'promo-controller' ) . '</strong><br><select name="' . esc_attr( $name ) . '[ratio]">';
+		foreach ( $options as $option => $label ) {
+			printf( '<option value="%s" %s>%s</option>', esc_attr( $option ), selected( $selected, $option, false ), esc_html( $label ) );
+		}
+		echo '</select></label> ';
+		printf(
+			'<label>%s <input type="text" name="%s[ratio_custom]" value="%s" placeholder="5:2" size="8"></label></p>',
+			esc_html__( 'Custom ratio (width:height)', 'promo-controller' ),
+			esc_attr( $name ),
+			esc_attr( 'custom' === $selected ? $ratio : '' )
+		);
 	}
-	echo '</select></label> ';
-	printf(
-		'<label>%s <input type="text" name="%s[ratio_custom]" value="%s" placeholder="5:2" size="8"></label></p>',
-		esc_html__( 'Custom ratio (width:height)', 'promo-controller' ),
-		esc_attr( $name ),
-		esc_attr( 'custom' === $selected ? $ratio : '' )
-	);
-	printf(
-		'<p><label><strong>%s</strong><br><input type="url" class="large-text" name="%s[url]" value="%s"></label></p>',
-		esc_html__( 'Banner link URL', 'promo-controller' ),
-		esc_attr( $name ),
-		esc_attr( $banner['url'] ?? '' )
-	);
+
+	if ( in_array( 'url', $extras, true ) ) {
+		printf(
+			'<p><label><strong>%s</strong><br><input type="url" class="large-text" name="%s[url]" value="%s"></label></p>',
+			esc_html__( 'Banner link URL', 'promo-controller' ),
+			esc_attr( $name ),
+			esc_attr( $banner['url'] ?? '' )
+		);
+	}
+}
+
+/** Fields of a registered post type's banner. */
+function promo_controller_post_banner_fields( $post ) {
+	$config = promo_controller_banner_post_types()[ $post->post_type ];
+	promo_controller_banner_fields( 'promoctl_banner', promo_controller_get_banner( 'post', $post->ID ), $config['extras'], $config['slots'] );
 }
 
 /**
@@ -189,17 +221,22 @@ function promo_controller_banner_html( $type, $id, $position = '', array $args =
 
 /** Prints the banner of the product listing being viewed. */
 function promo_controller_render_listing_banner( $position, array $args = array() ) {
-	if ( ! function_exists( 'is_product_category' ) || ! is_product_category() ) {
+	$page = promo_controller_current_page();
+	if ( $page ) {
+		list( $type, $id, $label ) = array( 'page', $page['id'], $page['title'] );
+	} elseif ( function_exists( 'is_product_category' ) && is_product_category() ) {
+		$term                      = get_queried_object();
+		list( $type, $id, $label ) = array( 'term', $term->term_id, $term->name );
+	} else {
 		return;
 	}
 
-	$term = get_queried_object();
 	$args += array(
-		'label'       => $term->name,
+		'label'       => $label,
 		'image_attrs' => 'above' === $position ? array( 'loading' => 'eager' ) : array(),
 	);
 
-	echo promo_controller_banner_html( 'term', $term->term_id, $position, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	echo promo_controller_banner_html( $type, $id, $position, $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 
 /* Product category edit screen. The category image there is WooCommerce's own field. */
@@ -233,7 +270,7 @@ add_action( 'add_meta_boxes', function ( $post_type ) {
 
 	add_meta_box( 'promoctl_banner', __( 'Banner', 'promo-controller' ), function ( $post ) {
 		wp_nonce_field( 'promoctl_post_banner', 'promoctl_post_banner_nonce' );
-		promo_controller_banner_fields( 'promoctl_banner', promo_controller_get_banner( 'post', $post->ID ) );
+		promo_controller_post_banner_fields( $post );
 	}, $post_type, 'normal', 'high' );
 } );
 
