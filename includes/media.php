@@ -92,13 +92,16 @@ function promo_controller_media_preview_data( $attachment_id ) {
 function promo_controller_media_field( array $args ) {
 	$type = $args['type'] ?? 'image';
 	$id   = absint( $args['value'] ?? 0 );
-	$data = promo_controller_is_valid_media( $type, $id ) ? promo_controller_media_preview_data( $id ) : null;
+	$mimes = (array) ( $args['mimes'] ?? array() );
+	$valid = $mimes ? $id && in_array( get_post_mime_type( $id ), $mimes, true ) : promo_controller_is_valid_media( $type, $id );
+	$data  = $valid ? promo_controller_media_preview_data( $id ) : null;
 
 	printf(
-		'<div class="promoctl-media" data-promoctl-media data-type="%1$s" data-max-bytes="%2$d" data-attachment="%3$s">',
+		'<div class="promoctl-media" data-promoctl-media data-type="%1$s" data-max-bytes="%2$d" data-attachment="%3$s" data-mimes="%4$s">',
 		esc_attr( $type ),
 		absint( $args['max_bytes'] ?? 0 ),
-		esc_attr( $data ? wp_json_encode( $data ) : '' )
+		esc_attr( $data ? wp_json_encode( $data ) : '' ),
+		esc_attr( implode( ',', $mimes ) )
 	);
 	echo '<strong>' . esc_html( $args['label'] ?? '' ) . '</strong>';
 	printf( '<input type="hidden" name="%s" value="%s" data-promoctl-media-input>', esc_attr( $args['name'] ), esc_attr( $data ? $data['id'] : '' ) );

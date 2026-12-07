@@ -10,78 +10,234 @@ msgid "Promo Controller"
 msgstr ""
 
 #: promo-controller.php
-msgid "Promo and collection pages, storefront banners and category images for WooCommerce."
+msgid "Product badges, promo and collection pages, banners and category images for WooCommerce."
 msgstr ""
 
 #: promo-controller.php
 msgid "Jv Secate"
 msgstr ""
 
+#: includes/admin-badges.php:13 includes/admin-badges.php:14 includes/admin-badges.php:30 includes/admin-badges.php:138
+msgid "Badges"
+msgstr ""
+
+#: includes/admin-badges.php:42 includes/admin-pages.php:162 includes/admin.php:113
+msgid "Saved."
+msgstr ""
+
+#: includes/admin-badges.php:46 includes/admin-badges.php:117 includes/admin-badges.php:118 includes/admin-badges.php:193 includes/admin-badges.php:194
+msgid "Background color"
+msgstr ""
+
+#: includes/admin-badges.php:47 includes/admin-badges.php:119 includes/admin-badges.php:120 includes/admin-badges.php:195 includes/admin-badges.php:196
+msgid "Text color"
+msgstr ""
+
+#: includes/admin-badges.php:58
+msgid "Left badge position"
+msgstr ""
+
+#: includes/admin-badges.php:59
+msgid "Distance from the left edge (px)"
+msgstr ""
+
+#: includes/admin-badges.php:59
+msgid "0 attaches the badge to the edge."
+msgstr ""
+
+#: includes/admin-badges.php:60
+msgid "Distance from the top (px)"
+msgstr ""
+
+#: includes/admin-badges.php:63
+msgid "Discount percentage"
+msgstr ""
+
+#: includes/admin-badges.php:64
+msgid "Switched on per product, in the Badges box of the product."
+msgstr ""
+
+#: includes/admin-badges.php:69
+msgid "New products"
+msgstr ""
+
+#: includes/admin-badges.php:71 includes/admin-badges.php:149
+msgid "Automatic"
+msgstr ""
+
+#: includes/admin-badges.php:72
+msgid "Show on recently published products"
+msgstr ""
+
+#: includes/admin-badges.php:74
+msgid "Days after publishing"
+msgstr ""
+
+#: includes/admin-badges.php:75 includes/admin-badges.php:84 includes/admin-badges.php:114 includes/admin-badges.php:190
+msgid "Badge text"
+msgstr ""
+
+#: includes/admin-badges.php:81
+msgid "Tag badges"
+msgstr ""
+
+#: includes/admin-badges.php:82
+msgid "When a product has several, the lowest priority number wins."
+msgstr ""
+
+#: includes/admin-badges.php:84
+msgid "Tag"
+msgstr ""
+
+#: includes/admin-badges.php:84 includes/admin-badges.php:113
+msgid "Show"
+msgstr ""
+
+#: includes/admin-badges.php:84 includes/admin-badges.php:122
+msgid "Priority"
+msgstr ""
+
+#: includes/admin-badges.php:111
+msgid "Image badge"
+msgstr ""
+
+#: includes/admin-badges.php:145
+msgid "Show the discount percentage"
+msgstr ""
+
+#: includes/admin-badges.php:147
+msgid "\"New\" badge"
+msgstr ""
+
+#: includes/admin-badges.php:150
+msgid "Always show"
+msgstr ""
+
+#: includes/admin-badges.php:151
+msgid "Never show"
+msgstr ""
+
+#: includes/admin-badges.php:181
+msgid "Show a badge on the products of this page"
+msgstr ""
+
+#: includes/admin-badges.php:182
+msgid "Shape"
+msgstr ""
+
+#: includes/admin-badges.php:184
+msgid "Rectangle at the right edge"
+msgstr ""
+
+#: includes/admin-badges.php:185
+msgid "Square icon in the top right corner"
+msgstr ""
+
+#: includes/admin-badges.php:190
+msgid "Empty uses the page name."
+msgstr ""
+
+#: includes/admin-badges.php:203
+msgid "Image"
+msgstr ""
+
+#: includes/admin-badges.php:204
+msgid "Replaces the text. Animated WebP or GIF with transparency works on every device."
+msgstr ""
+
+#: includes/admin-badges.php:211
+msgid "Video (WebM)"
+msgstr ""
+
+#: includes/admin-badges.php:212
+msgid "Transparent WebM. Not shown on iPhone, iPad or Safari."
+msgstr ""
+
+#: includes/admin-badges.php:219
+msgid "Video for Apple devices"
+msgstr ""
+
+#: includes/admin-badges.php:220
+msgid "HEVC with transparency (.mov). Optional."
+msgstr ""
+
+#: includes/admin-badges.php:224
+msgid "Image or video width (px)"
+msgstr ""
+
+#: includes/admin-badges.php:225
+msgid "Square icon offset (px)"
+msgstr ""
+
+#: includes/admin-badges.php:225
+msgid "Insets the product photo by this much, so the icon sticks out of it."
+msgstr ""
+
 #: includes/admin-pages.php:12
 msgid "Page settings"
 msgstr ""
 
-#: includes/admin-pages.php:13 includes/admin.php:24 includes/admin.php:25 includes/admin.php:158
+#: includes/admin-pages.php:13
+msgid "Product badge"
+msgstr ""
+
+#: includes/admin-pages.php:14 includes/admin.php:24 includes/admin.php:25 includes/admin.php:158
 msgid "Banners"
 msgstr ""
 
-#: includes/admin-pages.php:22 includes/admin-pages.php:112
+#: includes/admin-pages.php:23 includes/admin-pages.php:115
 msgid "Type"
 msgstr ""
 
-#: includes/admin-pages.php:30
+#: includes/admin-pages.php:31
 msgid "Address (slug)"
 msgstr ""
 
-#: includes/admin-pages.php:38
+#: includes/admin-pages.php:39
 msgid "Product tags"
 msgstr ""
 
-#: includes/admin-pages.php:39
+#: includes/admin-pages.php:40
 msgid "The page lists products that have any of these tags."
 msgstr ""
 
-#: includes/admin-pages.php:50
+#: includes/admin-pages.php:51
 msgid "New tags, separated by commas"
 msgstr ""
 
-#: includes/admin-pages.php:53
+#: includes/admin-pages.php:54
 msgid "Start date (optional)"
 msgstr ""
 
-#: includes/admin-pages.php:54
+#: includes/admin-pages.php:55
 msgid "End date (optional, included)"
 msgstr ""
 
-#: includes/admin-pages.php:113
+#: includes/admin-pages.php:116
 msgid "Visible today"
 msgstr ""
 
-#: includes/admin-pages.php:114
+#: includes/admin-pages.php:117
 msgid "Address"
 msgstr ""
 
-#: includes/admin-pages.php:124
+#: includes/admin-pages.php:127
 msgid "Yes"
 msgstr ""
 
-#: includes/admin-pages.php:124
+#: includes/admin-pages.php:127
 msgid "No"
 msgstr ""
 
-#: includes/admin-pages.php:140 includes/admin-pages.php:141 includes/admin-pages.php:153
+#: includes/admin-pages.php:143 includes/admin-pages.php:144 includes/admin-pages.php:156
 msgid "Settings"
 msgstr ""
 
-#: includes/admin-pages.php:159 includes/admin.php:113
-msgid "Saved."
-msgstr ""
-
-#: includes/admin-pages.php:167
+#: includes/admin-pages.php:170
 msgid "Address base of special offers"
 msgstr ""
 
-#: includes/admin-pages.php:168
+#: includes/admin-pages.php:171
 msgid "Address base of collections"
 msgstr ""
 
@@ -115,6 +271,10 @@ msgstr ""
 
 #: includes/admin.php:204
 msgid "Product categories"
+msgstr ""
+
+#: includes/badges.php:24
+msgid "New"
 msgstr ""
 
 #: includes/banners.php:47
@@ -169,43 +329,43 @@ msgstr ""
 msgid "MP4 (H.264) or WebM, no audio, up to 3 MB. Optional: the desktop video is used when empty."
 msgstr ""
 
-#: includes/media.php:109 includes/media.php:126
+#: includes/media.php:112 includes/media.php:129
 msgid "Choose video"
 msgstr ""
 
-#: includes/media.php:109 includes/media.php:125
+#: includes/media.php:112 includes/media.php:128
 msgid "Choose image"
 msgstr ""
 
-#: includes/media.php:110
+#: includes/media.php:113
 msgid "Remove"
 msgstr ""
 
-#: includes/media.php:127
+#: includes/media.php:130
 msgid "Use this file"
 msgstr ""
 
-#: includes/media.php:128
+#: includes/media.php:131
 msgid "Nothing selected"
 msgstr ""
 
-#: includes/media.php:130
+#: includes/media.php:133
 msgid "This file is %s. It will make the page slow: export a smaller file."
 msgstr ""
 
-#: includes/media.php:131
+#: includes/media.php:134
 msgid "This browser cannot play this video. It is probably HEVC/H.265 or another unsupported codec: export it again as MP4 H.264."
 msgstr ""
 
-#: includes/media.php:132
+#: includes/media.php:135
 msgid "Use MP4 (H.264) for videos. Other formats do not play on every device."
 msgstr ""
 
-#: includes/media.php:139
+#: includes/media.php:142
 msgid "Automatic (current height)"
 msgstr ""
 
-#: includes/media.php:145
+#: includes/media.php:148
 msgid "Custom"
 msgstr ""
 

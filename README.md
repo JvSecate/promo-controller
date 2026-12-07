@@ -1,8 +1,13 @@
 # Promo Controller
 
-WooCommerce plugin for promo and collection pages, storefront banners and category images.
+WooCommerce plugin for product badges, promo and collection pages, storefront banners and category images.
 
 ## Admin
+
+**Promo Controller → Badges** sets the badges over product images.
+
+- Left, one per product, in this order: tag badge (own text per tag, lowest priority number wins), discount percentage (switched on per product), "New" (automatic for a number of days, off by default; per product automatic, always or never).
+- Right: badge of the first active promo or collection page of the product (lowest Order). Set on the page: rectangle or square icon; text, image, or transparent video. WebM transparency does not work on Apple browsers, which use the optional HEVC `.mov`, else the image or text.
 
 **Promo Controller → Pages** creates special offer and collection pages. Each page has a type, an address, product tags (a product needs any of them), optional start and end dates, and banners above and below the title. Pages use the theme's WooCommerce product archive template. An `outlet` tag and page are created on first run.
 
@@ -40,6 +45,19 @@ The wrapper has the class `promoctl-banner`. With a ratio it also has `has-banne
 ### `promo_controller_render_listing_banner( $position, $args = array() )`
 
 Prints the banner of the promo page or product category being viewed.
+
+## Badges API
+
+Print inside a `position: relative` image wrapper:
+
+```php
+<div class="image"<?php echo promo_controller_badge_wrapper_attributes( $product ); ?>>
+	...
+	<?php echo promo_controller_badges_html( $product ); ?>
+</div>
+```
+
+`promo_controller_badge_wrapper_attributes()` sets `--promoctl-inset` when a square icon has an offset; pad the photo by that value. `promo_controller_left_badge( $product )` and `promo_controller_right_badge( $product )` return the data.
 
 ## Pages API
 

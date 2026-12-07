@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Promo Controller
- * Description: Promo and collection pages, storefront banners and category images for WooCommerce.
+ * Description: Product badges, promo and collection pages, banners and category images for WooCommerce.
  * Version: 0.1.0
  * Author: Jv Secate
  * Text Domain: promo-controller
@@ -22,8 +22,10 @@ define( 'PROMO_CONTROLLER_URL', plugin_dir_url( __FILE__ ) );
 require_once PROMO_CONTROLLER_DIR . 'includes/media.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/banners.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/pages.php';
+require_once PROMO_CONTROLLER_DIR . 'includes/badges.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/admin.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/admin-pages.php';
+require_once PROMO_CONTROLLER_DIR . 'includes/admin-badges.php';
 
 add_action( 'init', function () {
 	load_plugin_textdomain( 'promo-controller', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
@@ -44,8 +46,8 @@ register_deactivation_hook( __FILE__, function () {
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style(
 		'promo-controller',
-		PROMO_CONTROLLER_URL . 'assets/css/banner.css',
+		PROMO_CONTROLLER_URL . 'assets/css/front.css',
 		array(),
-		promo_controller_asset_version( 'assets/css/banner.css' )
+		promo_controller_asset_version( 'assets/css/front.css' )
 	);
 }, 5 );

@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action( 'add_meta_boxes_' . PROMO_CONTROLLER_POST_TYPE, function () {
 	remove_meta_box( 'slugdiv', PROMO_CONTROLLER_POST_TYPE, 'normal' );
 	add_meta_box( 'promoctl_page', __( 'Page settings', 'promo-controller' ), 'promo_controller_page_metabox', PROMO_CONTROLLER_POST_TYPE, 'normal', 'high' );
+	add_meta_box( 'promoctl_page_badge', __( 'Product badge', 'promo-controller' ), 'promo_controller_page_badge_metabox', PROMO_CONTROLLER_POST_TYPE, 'normal' );
 	add_meta_box( 'promoctl_page_banners', __( 'Banners', 'promo-controller' ), 'promo_controller_page_banners_metabox', PROMO_CONTROLLER_POST_TYPE, 'normal' );
 } );
 
@@ -98,6 +99,8 @@ add_action( 'save_post_' . PROMO_CONTROLLER_POST_TYPE, function ( $post_id ) {
 			? update_post_meta( $post_id, '_promoctl_' . $key, $date )
 			: delete_post_meta( $post_id, '_promoctl_' . $key );
 	}
+
+	promo_controller_save_page_badge( $post_id, isset( $_POST['promoctl_page_badge'] ) ? (array) wp_unslash( $_POST['promoctl_page_badge'] ) : array() );
 
 	$banners = isset( $_POST['promoctl_banner'] ) ? (array) wp_unslash( $_POST['promoctl_banner'] ) : array();
 	foreach ( array_keys( promo_controller_term_banner_positions() ) as $position ) {

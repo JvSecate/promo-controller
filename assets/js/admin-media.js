@@ -54,13 +54,13 @@
       video.preload = 'metadata';
       // The preview uses the same browser engine as visitors: if it cannot decode
       // the file here, visitors cannot play it either.
-      video.addEventListener('error', () => setWarning(field, text.cannotPlay));
+      video.addEventListener('error', () => { if (!field.dataset.mimes) setWarning(field, text.cannotPlay); });
       video.addEventListener('loadedmetadata', () => {
-        if (!video.videoWidth) setWarning(field, text.cannotPlay);
+        if (!video.videoWidth && !field.dataset.mimes) setWarning(field, text.cannotPlay);
       });
       preview.appendChild(video);
 
-      if (attachment.mime && attachment.mime !== 'video/mp4') {
+      if (!field.dataset.mimes && attachment.mime && attachment.mime !== 'video/mp4') {
         setWarning(field, text.notMp4);
       }
     } else {
@@ -118,7 +118,7 @@
     const frame = window.wp.media({
       title: isVideo ? text.chooseVideo : text.chooseImage,
       button: { text: text.use },
-      library: { type: isVideo ? (config.videoMimes || 'video') : 'image' },
+      library: { type: field.dataset.mimes ? field.dataset.mimes.split(',') : (isVideo ? (config.videoMimes || 'video') : 'image') },
       multiple: false,
     });
 
