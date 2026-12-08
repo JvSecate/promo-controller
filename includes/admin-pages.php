@@ -37,7 +37,7 @@ function promo_controller_page_metabox( $post ) {
 	}
 
 	echo '<p><strong>' . esc_html__( 'Product tags', 'promo-controller' ) . '</strong><br>';
-	echo '<span class="description">' . esc_html__( 'The page lists products that have any of these tags.', 'promo-controller' ) . '</span></p>';
+	echo '<span class="description">' . esc_html__( 'The page lists products that have any of these tags. Leave empty to use only the rules.', 'promo-controller' ) . '</span></p>';
 	echo '<div class="promoctl-tags">';
 	foreach ( is_wp_error( $tags ) ? array() : $tags as $tag ) {
 		printf(
@@ -50,6 +50,8 @@ function promo_controller_page_metabox( $post ) {
 	echo '</div>';
 	echo '<p><label>' . esc_html__( 'New tags, separated by commas', 'promo-controller' ) . '<br><input type="text" class="regular-text" name="promoctl_new_tags"></label></p>';
 
+	promo_controller_rules_fields( $post );
+
 	foreach ( array(
 		'start' => __( 'Start date (optional)', 'promo-controller' ),
 		'end'   => __( 'End date (optional, included)', 'promo-controller' ),
@@ -61,6 +63,74 @@ function promo_controller_page_metabox( $post ) {
 			esc_attr( get_post_meta( $post->ID, '_promoctl_' . $key, true ) )
 		);
 	}
+}
+
+/** One rule row. $index is a number, or __index__ inside the template of a new row. */
+function promo_controller_rule_row( $index, array $rule, array $terms ) {
+	$field = promo_controller_rule_fields()[ $rule['field'] ];
+	$name  = 'promoctl_rules[' . $index . ']';
+	$label = $field['label'] . ( 'price' === $rule['field'] ? ' (' . html_entity_decode( get_woocommerce_currency_symbol() ) . ')' : '' );
+
+	echo '<li class="promoctl-rule"><strong>' . esc_html( $label ) . '</strong>';
+	printf( '<input type="hidden" name="%s[field]" value="%s">', esc_attr( $name ), esc_attr( $rule['field'] ) );
+
+	printf( '<select name="%s[op]" aria-label="%s">', esc_attr( $name ), esc_attr( $label ) );
+	foreach ( $field['ops'] as $op => $op_label ) {
+		printf( '<option value="%s" %s>%s</option>', esc_attr( $op ), selected( $rule['op'] ?? '', $op, false ), esc_html( $op_label ) );
+	}
+	echo '</select>';
+
+	if ( 'terms' === $field['value'] ) {
+		$chosen = (array) ( $rule['value'] ?? array() );
+		printf( '<select name="%s[value][]" multiple size="5" aria-label="%s">', esc_attr( $name ), esc_attr( $label ) );
+		foreach ( $terms[ $rule['field'] ] as $term ) {
+			printf( '<option value="%d" %s>%s</option>', absint( $term->term_id ), selected( in_array( $term->term_id, $chosen, true ), true, false ), esc_html( $term->name ) );
+		}
+		echo '</select>';
+	} elseif ( 'number' === $field['value'] ) {
+		printf( '<input type="number" min="0" step="any" class="small-text" name="%s[value]" value="%s" aria-label="%s" required>', esc_attr( $name ), esc_attr( $rule['value'] ?? '' ), esc_attr( $label ) );
+	}
+
+	echo '<button type="button" class="button-link button-link-delete" data-promoctl-rule-remove>' . esc_html__( 'Remove', 'promo-controller' ) . '</button></li>';
+}
+
+function promo_controller_rules_fields( $post ) {
+	$page   = promo_controller_page_data( $post );
+	$fields = promo_controller_rule_fields();
+	$terms  = array();
+	foreach ( array( 'tag' => 'product_tag', 'category' => 'product_cat' ) as $key => $taxonomy ) {
+		$found         = get_terms( array( 'taxonomy' => $taxonomy, 'hide_empty' => false ) );
+		$terms[ $key ] = is_wp_error( $found ) ? array() : $found;
+	}
+
+	echo '<div data-promoctl-rules><p><strong>' . esc_html__( 'Rules (optional)', 'promo-controller' ) . '</strong><br>';
+	echo '<span class="description">' . esc_html__( 'A product must pass every rule. Hold Ctrl or Cmd to choose several tags or categories.', 'promo-controller' ) . '</span></p>';
+
+	echo '<ul data-promoctl-rule-list>';
+	foreach ( $page['rules'] as $index => $rule ) {
+		if ( isset( $fields[ $rule['field'] ] ) ) {
+			promo_controller_rule_row( $index, $rule, $terms );
+		}
+	}
+	echo '</ul>';
+
+	echo '<p><select data-promoctl-rule-field aria-label="' . esc_attr__( 'Rules (optional)', 'promo-controller' ) . '"><option value="">' . esc_html__( 'Choose a rule…', 'promo-controller' ) . '</option>';
+	foreach ( $fields as $key => $field ) {
+		printf( '<option value="%s">%s</option>', esc_attr( $key ), esc_html( $field['label'] ) );
+	}
+	echo '</select> <button type="button" class="button" data-promoctl-rule-add>' . esc_html__( 'Add rule', 'promo-controller' ) . '</button></p>';
+
+	foreach ( array_keys( $fields ) as $key ) {
+		echo '<template data-field="' . esc_attr( $key ) . '">';
+		promo_controller_rule_row( '__index__', array( 'field' => $key ), $terms );
+		echo '</template>';
+	}
+
+	if ( $page['tags'] || $page['rules'] ) {
+		/* translators: %d: number of products */
+		echo '<p><em>' . esc_html( sprintf( __( 'Products listed now: %d', 'promo-controller' ), count( promo_controller_page_product_ids( $page ) ) ) ) . '</em></p>';
+	}
+	echo '</div>';
 }
 
 function promo_controller_page_banners_metabox( $post ) {
@@ -92,6 +162,7 @@ add_action( 'save_post_' . PROMO_CONTROLLER_POST_TYPE, function ( $post_id ) {
 		}
 	}
 	update_post_meta( $post_id, '_promoctl_tags', array_values( array_unique( array_filter( $tags ) ) ) );
+	update_post_meta( $post_id, '_promoctl_rules', promo_controller_sanitize_rules( isset( $_POST['promoctl_rules'] ) ? (array) wp_unslash( $_POST['promoctl_rules'] ) : array() ) );
 
 	foreach ( array( 'start', 'end' ) as $key ) {
 		$date = isset( $_POST[ 'promoctl_' . $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'promoctl_' . $key ] ) ) : '';
@@ -134,6 +205,7 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 	$screen = get_current_screen();
 	if ( $screen && PROMO_CONTROLLER_POST_TYPE === $screen->post_type && in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 		promo_controller_enqueue_media_assets();
+		wp_enqueue_script( 'promo-controller-rules', PROMO_CONTROLLER_URL . 'assets/js/admin-rules.js', array(), promo_controller_asset_version( 'assets/js/admin-rules.js' ), true );
 	}
 } );
 

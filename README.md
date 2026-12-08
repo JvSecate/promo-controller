@@ -9,7 +9,9 @@ WooCommerce plugin for product badges, promo and collection pages, storefront ba
 - Left, up to two per product, in this order: tag badges (own text per tag, lowest priority number first), discount percentage (switched on per product), "New" (automatic for a number of days, off by default; per product automatic, always or never).
 - Right: badge of the first active promo or collection page of the product (lowest Order). Set on the page: rectangle or square icon; text, image, or transparent video. WebM transparency does not work on Apple browsers, which use the optional HEVC `.mov`, else the image or text.
 
-**Promo Controller → Pages** creates special offer and collection pages. Each page has a type, an address, product tags (a product needs any of them), optional start and end dates, and banners above and below the title. Pages use the theme's WooCommerce product archive template. An `outlet` tag and page are created on first run.
+**Promo Controller → Pages** creates special offer and collection pages. Each page has a type, an address, product tags (a product needs any of them), rules, optional start and end dates, and banners above and below the title. Pages use the theme's WooCommerce product archive template. An `outlet` tag and page are created on first run.
+
+Rules narrow the tagged products, or select on their own when the page has no tags. A product must pass every rule: tag or category (is any of / is none of), price (below / at least, any variation), on sale, discount percentage, in stock, date added. Rules read the product's own regular and sale prices, not discounts applied at runtime by other plugins.
 
 **Promo Controller → Settings** sets the address base of each page type.
 
@@ -75,6 +77,7 @@ array(
 		'url'         => 'https://example.com/offers/outlet/',
 		'description' => '',               // HTML
 		'tags'        => array( 7 ),       // product_tag term IDs
+		'rules'       => array(),          // field, op, value
 		'start'       => '',               // Y-m-d or empty
 		'end'         => '',
 		'priority'    => 0,

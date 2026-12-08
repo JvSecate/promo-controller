@@ -3,7 +3,7 @@
  * Promo and collection pages.
  *
  * A page is a promoctl_page post. Its address is rewritten to the WooCommerce
- * product archive and filtered by the page's product tags, so the theme's
+ * product archive and filtered by the page's product tags and rules, so the theme's
  * listing template, filters, sorting and pagination work unchanged.
  */
 
@@ -134,7 +134,7 @@ function promo_controller_page_type( $page_id ) {
 /**
  * Public shape of a page.
  *
- * @return array{id:int,type:string,title:string,slug:string,url:string,description:string,tags:int[],start:string,end:string,priority:int,active:bool}
+ * @return array{id:int,type:string,title:string,slug:string,url:string,description:string,tags:int[],rules:array,start:string,end:string,priority:int,active:bool}
  */
 function promo_controller_page_data( WP_Post $page ) {
 	$start = (string) get_post_meta( $page->ID, '_promoctl_start', true );
@@ -149,6 +149,7 @@ function promo_controller_page_data( WP_Post $page ) {
 		'url'         => promo_controller_page_url( $page ),
 		'description' => $page->post_content ? wpautop( wp_kses_post( $page->post_content ) ) : '',
 		'tags'        => array_values( array_filter( array_map( 'absint', (array) get_post_meta( $page->ID, '_promoctl_tags', true ) ) ) ),
+		'rules'       => array_values( array_filter( (array) get_post_meta( $page->ID, '_promoctl_rules', true ) ) ),
 		'start'       => $start,
 		'end'         => $end,
 		'priority'    => (int) $page->menu_order,
@@ -228,25 +229,21 @@ add_filter( 'query_vars', function ( $vars ) {
 	return $vars;
 } );
 
+// After the theme's own filters, which may set post__in themselves.
 add_action( 'woocommerce_product_query', function ( $query ) {
 	if ( ! $query->get( 'promoctl_slug' ) ) {
 		return;
 	}
 
 	$page = promo_controller_current_page();
-	if ( ! $page || ! $page['tags'] ) {
-		$query->set( 'post__in', array( 0 ) );
-		return;
-	}
+	$ids  = $page ? promo_controller_page_product_ids( $page ) : array();
 
-	$tax_query   = (array) $query->get( 'tax_query' );
-	$tax_query[] = array(
-		'taxonomy' => 'product_tag',
-		'field'    => 'term_id',
-		'terms'    => $page['tags'],
-	);
-	$query->set( 'tax_query', $tax_query );
-} );
+	$others = array_map( 'intval', (array) $query->get( 'post__in' ) );
+	if ( $others ) {
+		$ids = array_values( array_intersect( $ids, $others ) );
+	}
+	$query->set( 'post__in', $ids ? $ids : array( 0 ) );
+}, 20 );
 
 add_action( 'template_redirect', function () {
 	if ( get_query_var( 'promoctl_slug' ) && ! promo_controller_current_page() ) {

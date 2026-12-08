@@ -3,7 +3,7 @@
  * Product image badges.
  *
  * Left: up to two badges, in this order: tag badges, discount percentage (per product), "New".
- * Right: the badge of the first active promo page the product belongs to.
+ * Right: the badge of the first active promo page that lists the product.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -211,15 +211,15 @@ function promo_controller_left_badges( WC_Product $product ) {
 	return array_slice( $badges, 0, 2 );
 }
 
-/** The right badge: from the first active page (lowest Order) with a badge and one of the product's tags. */
+/** The right badge: from the first active page (lowest Order) with a badge that lists the product. */
 function promo_controller_right_badge( WC_Product $product ) {
 	static $pages = null;
 	if ( null === $pages ) {
 		$pages = array();
 		foreach ( promo_controller_get_pages() as $page ) {
 			$badge = promo_controller_page_badge( $page['id'] );
-			if ( $badge['enabled'] && $page['tags'] ) {
-				$badge['tags'] = $page['tags'];
+			if ( $badge['enabled'] && ( $page['tags'] || $page['rules'] ) ) {
+				$badge['page'] = $page;
 				$badge['text'] = '' !== $badge['text'] ? $badge['text'] : $page['title'];
 				$pages[]       = $badge;
 			}
@@ -228,7 +228,12 @@ function promo_controller_right_badge( WC_Product $product ) {
 
 	$tags = $product->get_tag_ids();
 	foreach ( $pages as $badge ) {
-		if ( array_intersect( $tags, $badge['tags'] ) ) {
+		$page = $badge['page'];
+		// Without rules the tags decide, with no extra queries.
+		$listed = $page['rules']
+			? in_array( $product->get_id(), promo_controller_page_product_ids( $page ), true )
+			: (bool) array_intersect( $tags, $page['tags'] );
+		if ( $listed ) {
 			return $badge;
 		}
 	}

@@ -88,3 +88,15 @@
   padding: 10px;
   border: 1px solid #dcdcde;
 }
+
+.promoctl-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.promoctl-rule strong {
+  min-width: 140px;
+  line-height: 30px;
+}
