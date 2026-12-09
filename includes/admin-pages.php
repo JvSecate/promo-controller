@@ -211,9 +211,9 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) {
 
 add_action( 'admin_menu', function () {
 	add_submenu_page(
-		'promo-controller',
+		PROMO_CONTROLLER_MENU_PARENT,
 		__( 'Settings', 'promo-controller' ),
-		__( 'Settings', 'promo-controller' ),
+		__( 'Promo Settings', 'promo-controller' ),
 		'manage_woocommerce',
 		'promo-controller-settings',
 		'promo_controller_settings_page'

@@ -1,10 +1,11 @@
+#
 msgid ""
 msgstr ""
-"Project-Id-Version: Promo Controller 0.1.1\n"
+"Project-Id-Version: Promo Controller 0.1.2\n"
+"Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: pt_BR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: promo-controller.php includes/admin.php:14 includes/admin.php:15
@@ -12,26 +13,36 @@ msgid "Promo Controller"
 msgstr "Promo Controller"
 
 #: promo-controller.php
-msgid "Product badges, promo and collection pages, banners and category images for WooCommerce."
-msgstr "Selos de produto, páginas de ofertas e coleções, banners e imagens de categoria para WooCommerce."
+msgid ""
+"Product badges, promo and collection pages, banners and category images for "
+"WooCommerce."
+msgstr ""
+"Selos de produto, páginas de ofertas e coleções, banners e imagens de "
+"categoria para WooCommerce."
 
 #: promo-controller.php
 msgid "Jv Secate"
 msgstr "Jv Secate"
 
-#: includes/admin-badges.php:13 includes/admin-badges.php:14 includes/admin-badges.php:30 includes/admin-badges.php:138
+#: includes/admin-badges.php:13 includes/admin-badges.php:14
+#: includes/admin-badges.php:30 includes/admin-badges.php:138
 msgid "Badges"
 msgstr "Selos"
 
-#: includes/admin-badges.php:42 includes/admin-pages.php:234 includes/admin.php:113
+#: includes/admin-badges.php:42 includes/admin-pages.php:234
+#: includes/admin.php:113
 msgid "Saved."
 msgstr "Salvo."
 
-#: includes/admin-badges.php:46 includes/admin-badges.php:117 includes/admin-badges.php:118 includes/admin-badges.php:193 includes/admin-badges.php:194
+#: includes/admin-badges.php:46 includes/admin-badges.php:117
+#: includes/admin-badges.php:118 includes/admin-badges.php:193
+#: includes/admin-badges.php:194
 msgid "Background color"
 msgstr "Cor de fundo"
 
-#: includes/admin-badges.php:47 includes/admin-badges.php:119 includes/admin-badges.php:120 includes/admin-badges.php:195 includes/admin-badges.php:196
+#: includes/admin-badges.php:47 includes/admin-badges.php:119
+#: includes/admin-badges.php:120 includes/admin-badges.php:195
+#: includes/admin-badges.php:196
 msgid "Text color"
 msgstr "Cor do texto"
 
@@ -75,7 +86,8 @@ msgstr "Mostrar em produtos publicados recentemente"
 msgid "Days after publishing"
 msgstr "Dias após a publicação"
 
-#: includes/admin-badges.php:75 includes/admin-badges.php:84 includes/admin-badges.php:114 includes/admin-badges.php:190
+#: includes/admin-badges.php:75 includes/admin-badges.php:84
+#: includes/admin-badges.php:114 includes/admin-badges.php:190
 msgid "Badge text"
 msgstr "Texto do selo"
 
@@ -84,8 +96,12 @@ msgid "Tag badges"
 msgstr "Selos por tag"
 
 #: includes/admin-badges.php:82
-msgid "A product shows up to two badges. Tag badges come first, lowest priority number on top."
-msgstr "O produto mostra até dois selos. Os selos por tag vêm primeiro, o menor número de prioridade no topo."
+msgid ""
+"A product shows up to two badges. Tag badges come first, lowest priority "
+"number on top."
+msgstr ""
+"O produto mostra até dois selos. Os selos por tag vêm primeiro, o menor "
+"número de prioridade no topo."
 
 #: includes/admin-badges.php:84 includes/rules.php:18
 msgid "Tag"
@@ -144,8 +160,12 @@ msgid "Image"
 msgstr "Imagem"
 
 #: includes/admin-badges.php:204
-msgid "Replaces the text. Animated WebP or GIF with transparency works on every device."
-msgstr "Substitui o texto. WebP ou GIF animado com transparência funciona em todos os aparelhos."
+msgid ""
+"Replaces the text. Animated WebP or GIF with transparency works on every "
+"device."
+msgstr ""
+"Substitui o texto. WebP ou GIF animado com transparência funciona em todos "
+"os aparelhos."
 
 #: includes/admin-badges.php:211
 msgid "Video (WebM)"
@@ -173,7 +193,8 @@ msgstr "Deslocamento do ícone quadrado (px)"
 
 #: includes/admin-badges.php:225
 msgid "Insets the product photo by this much, so the icon sticks out of it."
-msgstr "Recua a foto do produto nesse valor, para o ícone ficar para fora dela."
+msgstr ""
+"Recua a foto do produto nesse valor, para o ícone ficar para fora dela."
 
 #: includes/admin-pages.php:12
 msgid "Page settings"
@@ -183,7 +204,8 @@ msgstr "Configurações da página"
 msgid "Product badge"
 msgstr "Selo nos produtos"
 
-#: includes/admin-pages.php:14 includes/admin.php:24 includes/admin.php:25 includes/admin.php:158
+#: includes/admin-pages.php:14 includes/admin.php:24 includes/admin.php:25
+#: includes/admin.php:158
 msgid "Banners"
 msgstr "Banners"
 
@@ -200,8 +222,12 @@ msgid "Product tags"
 msgstr "Tags de produto"
 
 #: includes/admin-pages.php:40
-msgid "The page lists products that have any of these tags. Leave empty to use only the rules."
-msgstr "A página lista produtos que tenham qualquer uma destas tags. Deixe vazio para usar só as regras."
+msgid ""
+"The page lists products that have any of these tags. Leave empty to use only"
+" the rules."
+msgstr ""
+"A página lista produtos que tenham qualquer uma destas tags. Deixe vazio "
+"para usar só as regras."
 
 #: includes/admin-pages.php:51
 msgid "New tags, separated by commas"
@@ -224,8 +250,12 @@ msgid "Rules (optional)"
 msgstr "Regras (opcional)"
 
 #: includes/admin-pages.php:107
-msgid "A product must pass every rule. Hold Ctrl or Cmd to choose several tags or categories."
-msgstr "O produto precisa passar em todas as regras. Segure Ctrl ou Cmd para escolher várias tags ou categorias."
+msgid ""
+"A product must pass every rule. Hold Ctrl or Cmd to choose several tags or "
+"categories."
+msgstr ""
+"O produto precisa passar em todas as regras. Segure Ctrl ou Cmd para "
+"escolher várias tags ou categorias."
 
 #: includes/admin-pages.php:117
 msgid "Choose a rule…"
@@ -255,7 +285,8 @@ msgstr "Sim"
 msgid "No"
 msgstr "Não"
 
-#: includes/admin-pages.php:215 includes/admin-pages.php:216 includes/admin-pages.php:228
+#: includes/admin-pages.php:215 includes/admin-pages.php:216
+#: includes/admin-pages.php:228
 msgid "Settings"
 msgstr "Configurações"
 
@@ -337,23 +368,32 @@ msgstr "Banner para celular"
 
 #: includes/media.php:24
 msgid "For example 1080×540. Optional: the desktop banner is used when empty."
-msgstr "Por exemplo 1080×540. Opcional: quando vazio, usa o banner para computador."
+msgstr ""
+"Por exemplo 1080×540. Opcional: quando vazio, usa o banner para computador."
 
 #: includes/media.php:29
 msgid "Desktop banner video"
 msgstr "Vídeo do banner para computador"
 
 #: includes/media.php:30
-msgid "MP4 (H.264) or WebM, no audio, up to 6 MB. Optional: plays in a loop over the banner image."
-msgstr "MP4 (H.264) ou WebM, sem áudio, até 6 MB. Opcional: toca em repetição sobre a imagem do banner."
+msgid ""
+"MP4 (H.264) or WebM, no audio, up to 6 MB. Optional: plays in a loop over "
+"the banner image."
+msgstr ""
+"MP4 (H.264) ou WebM, sem áudio, até 6 MB. Opcional: toca em repetição sobre "
+"a imagem do banner."
 
 #: includes/media.php:35
 msgid "Mobile banner video"
 msgstr "Vídeo do banner para celular"
 
 #: includes/media.php:36
-msgid "MP4 (H.264) or WebM, no audio, up to 3 MB. Optional: the desktop video is used when empty."
-msgstr "MP4 (H.264) ou WebM, sem áudio, até 3 MB. Opcional: quando vazio, usa o vídeo para computador."
+msgid ""
+"MP4 (H.264) or WebM, no audio, up to 3 MB. Optional: the desktop video is "
+"used when empty."
+msgstr ""
+"MP4 (H.264) ou WebM, sem áudio, até 3 MB. Opcional: quando vazio, usa o "
+"vídeo para computador."
 
 #: includes/media.php:112 includes/media.php:129
 msgid "Choose video"
@@ -373,15 +413,23 @@ msgstr "Nada selecionado"
 
 #: includes/media.php:133
 msgid "This file is %s. It will make the page slow: export a smaller file."
-msgstr "Este arquivo tem %s. Ele vai deixar a página lenta: exporte um arquivo menor."
+msgstr ""
+"Este arquivo tem %s. Ele vai deixar a página lenta: exporte um arquivo "
+"menor."
 
 #: includes/media.php:134
-msgid "This browser cannot play this video. It is probably HEVC/H.265 or another unsupported codec: export it again as MP4 H.264."
-msgstr "Este navegador não consegue reproduzir o vídeo. Provavelmente é HEVC/H.265 ou outro codec não suportado: exporte novamente como MP4 H.264."
+msgid ""
+"This browser cannot play this video. It is probably HEVC/H.265 or another "
+"unsupported codec: export it again as MP4 H.264."
+msgstr ""
+"Este navegador não consegue reproduzir o vídeo. Provavelmente é HEVC/H.265 "
+"ou outro codec não suportado: exporte novamente como MP4 H.264."
 
 #: includes/media.php:135
 msgid "Use MP4 (H.264) for videos. Other formats do not play on every device."
-msgstr "Use MP4 (H.264) para vídeos. Outros formatos não tocam em todos os aparelhos."
+msgstr ""
+"Use MP4 (H.264) para vídeos. Outros formatos não tocam em todos os "
+"aparelhos."
 
 #: includes/media.php:142
 msgid "Automatic (current height)"
@@ -488,3 +536,218 @@ msgstr "ofertas"
 msgctxt "URL base"
 msgid "collections"
 msgstr "colecoes"
+
+#: includes/admin-pricing.php
+msgid "Dynamic Pricing"
+msgstr "Precificação dinâmica"
+
+#: includes/admin-pricing.php
+msgid "Pricing rules saved."
+msgstr "Regras de preço salvas."
+
+#: includes/admin-pricing.php
+msgid "You do not have permission to manage dynamic pricing."
+msgstr "Você não tem permissão para gerenciar a precificação dinâmica."
+
+#: includes/admin-pricing.php
+msgid "Quantity discount"
+msgstr "Desconto por quantidade"
+
+#: includes/admin-pricing.php
+msgid "Discount"
+msgstr "Desconto"
+
+#: includes/admin-pricing.php
+msgid ""
+"Create as many product, category, quantity, and buy X get Y rules as you "
+"need."
+msgstr ""
+"Crie quantas regras de produto, categoria, quantidade e Compre X, leve Y "
+"forem necessárias."
+
+#: includes/admin-pricing.php
+msgid "Save pricing rules"
+msgstr "Salvar regras de preço"
+
+#: includes/admin-pricing.php
+msgid "Quantity Discount"
+msgstr "Desconto por quantidade"
+
+#: includes/admin-pricing.php
+msgid "Buy X, Get Y Free"
+msgstr "Compre X, leve Y grátis"
+
+#: includes/admin-pricing.php
+msgid "Remove rule"
+msgstr "Remover regra"
+
+#: includes/admin-pricing.php
+msgid "Enable this rule"
+msgstr "Ativar esta regra"
+
+#: includes/admin-pricing.php
+msgid "Rule type"
+msgstr "Tipo de regra"
+
+#: includes/admin-pricing.php
+msgid "Buy X, get Y free"
+msgstr "Compre X e ganhe Y grátis"
+
+#: includes/admin-pricing.php
+msgid "Discount label"
+msgstr "Rótulo do desconto"
+
+#: includes/admin-pricing.php
+msgid "Checkout label"
+msgstr "Rótulo no checkout"
+
+#: includes/admin-pricing.php
+msgid ""
+"This is the text before the colon at cart and checkout, for example "
+"Discount."
+msgstr ""
+"Este é o texto antes dos dois-pontos no carrinho e no checkout, por exemplo,"
+" Desconto."
+
+#: includes/admin-pricing.php
+msgid "Offer"
+msgstr "Oferta"
+
+#: includes/admin-pricing.php
+msgid "Buy"
+msgstr "Compre"
+
+#: includes/admin-pricing.php
+msgid "get"
+msgstr "leve"
+
+#: includes/admin-pricing.php
+msgid "free"
+msgstr "grátis"
+
+#: includes/admin-pricing.php
+msgid "Apply to"
+msgstr "Aplicar a"
+
+#: includes/admin-pricing.php
+msgid "All products"
+msgstr "Todos os produtos"
+
+#: includes/admin-pricing.php
+msgid "Specific products"
+msgstr "Produtos específicos"
+
+#: includes/admin-pricing.php
+msgid "Specific categories"
+msgstr "Categorias específicas"
+
+#: includes/admin-pricing.php
+msgid ""
+"Use Specific products to set a rule for one product or a selected product "
+"group."
+msgstr ""
+"Use Produtos específicos para definir uma regra para um produto ou para um "
+"grupo de produtos selecionados."
+
+#: includes/admin-pricing.php
+msgid "Count quantity by"
+msgstr "Contar quantidade por"
+
+#: includes/admin-pricing.php
+msgid "Each cart line"
+msgstr "Cada linha do carrinho"
+
+#: includes/admin-pricing.php
+msgid "Same product together"
+msgstr "Mesmo produto somado"
+
+#: includes/admin-pricing.php
+msgid "Selected category together"
+msgstr "Categoria selecionada somada"
+
+#: includes/admin-pricing.php
+msgid "Whole cart"
+msgstr "Carrinho inteiro"
+
+#: includes/admin-pricing.php
+msgid "Discount tiers"
+msgstr "Faixas de desconto"
+
+#: includes/admin-pricing.php
+msgid "Leave Max empty for open-ended tiers like 6+ items."
+msgstr "Deixe Máx. vazio para faixas sem limite, como 6+ itens."
+
+#: includes/admin-pricing.php
+msgid "Search for a product..."
+msgstr "Pesquisar um produto..."
+
+#: includes/admin-pricing.php
+msgid "Use this when Apply to is set to Specific products."
+msgstr "Use isto quando Aplicar a estiver definido como Produtos específicos."
+
+#: includes/admin-pricing.php
+msgid "Choose categories..."
+msgstr "Escolher categorias..."
+
+#: includes/admin-pricing.php
+msgid "Use this when Apply to is set to Specific categories."
+msgstr ""
+"Use isto quando Aplicar a estiver definido como Categorias específicas."
+
+#: includes/admin-pricing.php
+msgid "Min qty"
+msgstr "Qtd. mín."
+
+#: includes/admin-pricing.php
+msgid "Max qty"
+msgstr "Qtd. máx."
+
+#: includes/admin-pricing.php
+msgid "Discount type"
+msgstr "Tipo de desconto"
+
+#: includes/admin-pricing.php
+msgid "Amount"
+msgstr "Valor"
+
+#: includes/admin-pricing.php
+msgid "Percent off"
+msgstr "Percentual de desconto"
+
+#: includes/admin-pricing.php
+msgid "Fixed amount off"
+msgstr "Valor fixo de desconto"
+
+#: includes/admin-pricing.php
+msgid "Fixed item price"
+msgstr "Preço fixo do item"
+
+#: includes/admin-badges.php
+msgid "Promo Badges"
+msgstr "Selos promocionais"
+
+#: includes/pricing.php
+msgid ""
+"Store Dynamic Pricing is active. Promo Controller now includes dynamic "
+"pricing, so its pricing rules are paused. Deactivate Store Dynamic Pricing "
+"to apply them."
+msgstr ""
+"O Store Dynamic Pricing está ativo. O Promo Controller agora inclui a "
+"precificação dinâmica, então as regras dele estão pausadas. Desative o Store"
+" Dynamic Pricing para aplicá-las."
+
+#: includes/pricing.php
+msgid "Dynamic pricing discount"
+msgstr "Desconto de precificação dinâmica"
+
+#: includes/pricing.php
+msgid "Buy 2, get 1 free"
+msgstr "Compre 2, leve 1 grátis"
+
+#: includes/admin.php
+msgid "Promo Banners"
+msgstr "Banners promocionais"
+
+#: includes/admin-pages.php
+msgid "Promo Settings"
+msgstr "Configurações promocionais"

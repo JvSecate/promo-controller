@@ -9,9 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'admin_menu', function () {
 	add_submenu_page(
-		'promo-controller',
+		PROMO_CONTROLLER_MENU_PARENT,
 		__( 'Badges', 'promo-controller' ),
-		__( 'Badges', 'promo-controller' ),
+		__( 'Promo Badges', 'promo-controller' ),
 		'manage_product_terms',
 		'promo-controller-badges',
 		'promo_controller_badges_page'

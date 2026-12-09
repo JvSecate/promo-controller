@@ -1,0 +1,17 @@
+.promoctl-pricing-grid { display: grid; gap: 18px; max-width: 1120px; }
+.promoctl-pricing-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; padding: 18px 20px; }
+.promoctl-pricing-card-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+.promoctl-pricing-card h2 { margin: 0; }
+.promoctl-pricing-card table.form-table { margin-top: 0; }
+.promoctl-pricing-card .form-table th { width: 210px; }
+.promoctl-pricing-card input.regular-text { width: 420px; max-width: 100%; }
+.promoctl-tiers { border-collapse: collapse; width: 100%; max-width: 780px; margin-top: 8px; }
+.promoctl-tiers th, .promoctl-tiers td { border: 1px solid #dcdcde; padding: 8px; text-align: left; vertical-align: middle; }
+.promoctl-tiers th { background: #f6f7f7; }
+.promoctl-tiers input.small-text { width: 88px; }
+.promoctl-field-note { color: #646970; margin-top: 6px; }
+.promoctl-rule-toggle { margin: 0 0 12px; }
+.promoctl-pricing-select, .promoctl-pricing-card .select2-container, .promoctl-pricing-card .selectWoo-container { width: 420px !important; max-width: 100% !important; }
+.promoctl-scope-row.is-hidden, .promoctl-type-section.is-hidden { display: none; }
+.promoctl-inline-number { width: 74px !important; }
+.promoctl-pricing-actions { margin-top: 18px; }

@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin menu: every banner and category image in one place.
+ * Banners screen under WooCommerce Marketing: every banner and category image in one place.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -10,25 +10,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 const PROMO_CONTROLLER_PAGE = 'promo-controller';
 
 add_action( 'admin_menu', function () {
-	$hook = add_menu_page(
-		__( 'Promo Controller', 'promo-controller' ),
-		__( 'Promo Controller', 'promo-controller' ),
-		'manage_product_terms',
-		PROMO_CONTROLLER_PAGE,
-		'promo_controller_banners_page',
-		'dashicons-megaphone',
-		57
-	);
-	add_submenu_page(
-		PROMO_CONTROLLER_PAGE,
+	$hook = add_submenu_page(
+		PROMO_CONTROLLER_MENU_PARENT,
 		__( 'Banners', 'promo-controller' ),
-		__( 'Banners', 'promo-controller' ),
+		__( 'Promo Banners', 'promo-controller' ),
 		'manage_product_terms',
 		PROMO_CONTROLLER_PAGE,
 		'promo_controller_banners_page'
 	);
 	add_action( 'load-' . $hook, 'promo_controller_enqueue_media_assets' );
-}, 9 ); // Before WordPress adds the post type submenu, so Banners stays first.
+}, 9 ); // After WooCommerce adds the Marketing menu (priority 6).
 
 function promo_controller_edit_url( $type, $id ) {
 	return add_query_arg(

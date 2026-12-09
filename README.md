@@ -1,23 +1,42 @@
 # Promo Controller
 
-WooCommerce plugin for product badges, promo and collection pages, storefront banners and category images.
+WooCommerce plugin for product badges, promo and collection pages, storefront banners, category images and dynamic pricing.
 
 ## Admin
 
-**Promo Controller → Badges** sets the badges over product images.
+Every screen is under **Marketing** in the WordPress dashboard (WooCommerce Marketing menu).
+
+**Marketing → Promo Badges** sets the badges over product images.
 
 - Left, up to two per product, in this order: tag badges (own text per tag, lowest priority number first), discount percentage (switched on per product), "New" (automatic for a number of days, off by default; per product automatic, always or never).
 - Right: badge of the first active promo or collection page of the product (lowest Order). Set on the page: rectangle or square icon; text, image, or transparent video. WebM transparency does not work on Apple browsers, which use the optional HEVC `.mov`, else the image or text.
 
-**Promo Controller → Pages** creates special offer and collection pages. Each page has a type, an address, product tags (a product needs any of them), rules, optional start and end dates, and banners above and below the title. Pages use the theme's WooCommerce product archive template. An `outlet` tag and page are created on first run.
+**Marketing → Promo pages** creates special offer and collection pages. Each page has a type, an address, product tags (a product needs any of them), rules, optional start and end dates, and banners above and below the title. Pages use the theme's WooCommerce product archive template. An `outlet` tag and page are created on first run.
 
 Rules narrow the tagged products, or select on their own when the page has no tags. A product must pass every rule: tag or category (is any of / is none of), price (below / at least, any variation), on sale, discount percentage, in stock, date added. Rules read the product's own regular and sale prices, not discounts applied at runtime by other plugins.
 
-**Promo Controller → Settings** sets the address base of each page type.
+**Marketing → Promo Settings** sets the address base of each page type.
 
-**Promo Controller → Banners** lists every banner and category image. The product category screen and the edit screen of registered post types edit the same data.
+**Marketing → Promo Banners** lists every banner and category image. The product category screen and the edit screen of registered post types edit the same data.
 
 A banner has a desktop and a mobile image, a desktop and a mobile video, an aspect ratio and a link.
+
+**Marketing → Dynamic Pricing** sets quantity discounts and buy X get Y offers.
+
+## Dynamic pricing
+
+- Quantity tiers, such as 2-3 items = 5% off, 4-5 items = 10% off, 6+ items = 15% off.
+- Product or category scoped rules, with searchable product selection.
+- Percentage discounts, fixed amount discounts and fixed unit prices.
+- Buy X get Y offers, such as buy 2 and get 1 free.
+- Quantity counted per cart line, per product, per category or for the whole cart.
+- Two default rules are saved, both disabled.
+
+Rules are saved in the `promo_controller_pricing_rules` option. On first use the rules of the retired Store Dynamic Pricing plugin (`store_dynamic_pricing_rules`) are copied, so nothing is lost. The old option stays untouched. If that plugin is still active, its rules apply and the pricing of this plugin pauses with a notice: deactivate it.
+
+Rule fields: `enabled`, `type` (`quantity_tier` or `buy_x_get_y`), `label` (customer-facing), `display_title` (text before the colon at cart and checkout), `scope` (`all`, `product` or `category`), `product_ids`, `category_ids`, `quantity_mode` (`line`, `product`, `category` or `cart`). Tier discount types: `percent`, `fixed`, `fixed_price`. Use `"max": 0` for open-ended tiers.
+
+Filter `promo_controller_pricing_rules` changes the normalized rules at runtime.
 
 ## Theme API
 
