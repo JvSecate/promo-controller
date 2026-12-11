@@ -241,15 +241,6 @@ function promo_controller_right_badge( WC_Product $product ) {
 	return null;
 }
 
-/** Style attribute for the image wrapper: insets the photo so a square icon can stick out of it. */
-function promo_controller_badge_wrapper_attributes( $product ) {
-	$badge = $product instanceof WC_Product ? promo_controller_right_badge( $product ) : null;
-
-	return $badge && 'square' === $badge['shape'] && $badge['offset']
-		? ' style="--promoctl-inset:' . absint( $badge['offset'] ) . 'px"'
-		: '';
-}
-
 function promo_controller_right_badge_html( array $badge ) {
 	$text  = '<span class="promoctl-badge__text">' . esc_html( $badge['text'] ) . '</span>';
 	$image = $badge['image'] ? wp_get_attachment_image( $badge['image'], 'full', false, array( 'alt' => $badge['text'] ) ) : '';
@@ -261,6 +252,10 @@ function promo_controller_right_badge_html( array $badge ) {
 	$style = $media
 		? '--promoctl-width:' . absint( $badge['width'] ) . 'px'
 		: 'background:' . $badge['bg'] . ';color:' . $badge['color'];
+	// How far a square icon sticks out of the card corner.
+	if ( 'square' === $badge['shape'] && $badge['offset'] ) {
+		$style .= ';--promoctl-out:' . absint( $badge['offset'] ) . 'px';
+	}
 	if ( $media ) {
 		$class .= ' promoctl-badge--media';
 	}
@@ -282,14 +277,19 @@ function promo_controller_right_badge_html( array $badge ) {
 	return '<span class="' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '">' . $content . '</span>';
 }
 
-/** Badge markup of a product, to print inside a position:relative image wrapper. */
-function promo_controller_badges_html( $product ) {
+/**
+ * Badge markup of a product, to print inside a position:relative wrapper.
+ *
+ * $part: 'all' (default), 'left' for the badges over the image, or 'right' for the
+ * corner badge, which cards print outside the image so it can stick out of the card.
+ */
+function promo_controller_badges_html( $product, $part = 'all' ) {
 	if ( ! $product instanceof WC_Product ) {
 		return '';
 	}
 
 	$html = '';
-	$left = promo_controller_left_badges( $product );
+	$left = 'right' === $part ? array() : promo_controller_left_badges( $product );
 	if ( $left ) {
 		$settings = promo_controller_badge_settings();
 		// Away from the edge the badges become floating boxes with even padding.
@@ -302,7 +302,7 @@ function promo_controller_badges_html( $product ) {
 		$html .= '</span>';
 	}
 
-	$right = promo_controller_right_badge( $product );
+	$right = 'left' === $part ? null : promo_controller_right_badge( $product );
 	if ( $right ) {
 		$html .= promo_controller_right_badge_html( $right );
 	}

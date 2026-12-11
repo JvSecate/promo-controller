@@ -34,7 +34,7 @@
   inset: 0;
 }
 
-/* Product image badges. The wrapper must be position: relative. */
+/* Product badges. The wrapper (image or card) must be position: relative. */
 .promoctl-badge {
   position: absolute;
   z-index: 2;
@@ -76,8 +76,8 @@
 }
 
 .promoctl-badge--square {
-  top: 0;
-  right: 0;
+  top: calc(var(--promoctl-out, 10px) * -1);
+  right: calc(var(--promoctl-out, 10px) * -1);
   display: grid;
   place-items: center;
   max-width: none;

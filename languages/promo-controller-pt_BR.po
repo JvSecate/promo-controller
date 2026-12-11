@@ -192,9 +192,9 @@ msgid "Square icon offset (px)"
 msgstr "Deslocamento do ícone quadrado (px)"
 
 #: includes/admin-badges.php:225
-msgid "Insets the product photo by this much, so the icon sticks out of it."
+msgid "How far the square icon sticks out of the product card corner. Leave 0 for the default."
 msgstr ""
-"Recua a foto do produto nesse valor, para o ícone ficar para fora dela."
+"Quanto o ícone quadrado fica para fora do canto do card do produto. Deixe 0 para o padrão."
 
 #: includes/admin-pages.php:12
 msgid "Page settings"

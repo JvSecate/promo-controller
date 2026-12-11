@@ -222,5 +222,5 @@ function promo_controller_page_badge_metabox( $post ) {
 	echo '</div>';
 
 	printf( '<p><label>%s <input type="number" class="small-text" name="promoctl_page_badge[width]" value="%d" min="30" max="200"></label></p>', esc_html__( 'Image or video width (px)', 'promo-controller' ), (int) $badge['width'] );
-	printf( '<p><label>%s <input type="number" class="small-text" name="promoctl_page_badge[offset]" value="%d" min="0" max="40"></label><br><span class="description">%s</span></p>', esc_html__( 'Square icon offset (px)', 'promo-controller' ), (int) $badge['offset'], esc_html__( 'Insets the product photo by this much, so the icon sticks out of it.', 'promo-controller' ) );
+	printf( '<p><label>%s <input type="number" class="small-text" name="promoctl_page_badge[offset]" value="%d" min="0" max="40"></label><br><span class="description">%s</span></p>', esc_html__( 'Square icon offset (px)', 'promo-controller' ), (int) $badge['offset'], esc_html__( 'How far the square icon sticks out of the product card corner. Leave 0 for the default.', 'promo-controller' ) );
 }
