@@ -215,6 +215,60 @@ final class Promo_Controller_Pricing {
 		return array( $best_price, $best_rule );
 	}
 
+	/**
+	 * Best quantity discount of one item at each quantity where it can change, counting only that item.
+	 *
+	 * @param array $cart_item Item as it would sit in the cart: product_id, variation_id and data.
+	 * @return array<int, array{price: float, rule: array, tier: array}|null> Keyed by starting quantity.
+	 */
+	public function get_quantity_discounts( array $cart_item, $base_price ) {
+		$rules  = array();
+		$starts = array( 1 );
+
+		foreach ( $this->get_enabled_rules( 'quantity_tier' ) as $rule ) {
+			if ( ! $this->rule_matches_cart_item( $rule, $cart_item ) ) {
+				continue;
+			}
+
+			$rules[] = $rule;
+
+			foreach ( $rule['tiers'] ?? array() as $tier ) {
+				$starts[] = (int) $tier['min'];
+
+				if ( $tier['max'] ) {
+					$starts[] = (int) $tier['max'] + 1;
+				}
+			}
+		}
+
+		$starts = array_unique( $starts );
+		sort( $starts, SORT_NUMERIC );
+
+		$discounts = array();
+
+		foreach ( $starts as $quantity ) {
+			$best = null;
+
+			foreach ( $rules as $rule ) {
+				$tier = $this->find_matching_tier( $rule, $quantity );
+
+				if ( ! $tier ) {
+					continue;
+				}
+
+				$price = $this->calculate_discounted_price( $base_price, $tier );
+
+				if ( $price < ( $best ? $best['price'] : $base_price ) ) {
+					$best = compact( 'price', 'rule', 'tier' );
+				}
+			}
+
+			$discounts[ $quantity ] = $best;
+		}
+
+		return $discounts;
+	}
+
 	private function group_buy_x_get_y_unit_prices( array $rule, $cart ) {
 		$grouped_unit_prices = array();
 

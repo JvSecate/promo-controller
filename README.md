@@ -36,6 +36,12 @@ Rules are saved in the `promo_controller_pricing_rules` option. On first use the
 
 Rule fields: `enabled`, `type` (`quantity_tier` or `buy_x_get_y`), `label` (customer-facing), `display_title` (text before the colon at cart and checkout), `scope` (`all`, `product` or `category`), `product_ids`, `category_ids`, `quantity_mode` (`line`, `product`, `category` or `cart`). Tier discount types: `percent`, `fixed`, `fixed_price`. Use `"max": 0` for open-ended tiers.
 
+### Product page total
+
+Simple and variable products show a line beside the quantity field, such as `3x 10,00 = 30,00`. With a quantity discount at that quantity, the original total is struck through and followed by the discounted total, the percentage or amount off and the rule's `label`. Buy X get Y offers are not shown. The line counts only the selected quantity, not items already in the cart.
+
+Both texts are editable under **Marketing → Dynamic Pricing** (`{quantity}`, `{price}`, `{total}`; `{discount}`, `{name}`), and filterable with `promo_controller_total_format` (arguments: format, key `line` or `discount`).
+
 ### Coupons
 
 Each coupon has **Exclude dynamic discounts** under Usage restriction. Unchecked (default), the coupon stacks with dynamic pricing. Checked, it applies only to cart items without an active dynamic discount, and is rejected when no item qualifies. Every line of a qualifying buy X get Y group counts as discounted.

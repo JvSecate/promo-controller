@@ -127,3 +127,21 @@
     width: calc(var(--promoctl-width) * 0.72);
   }
 }
+
+/* Quantity field with the running total beside it. */
+:where(.promoctl-quantity-row) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+:where(.promoctl-total) {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.promoctl-total del) {
+  opacity: .6;
+}

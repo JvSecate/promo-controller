@@ -745,3 +745,23 @@ msgstr ""
 #: includes/coupons.php
 msgid "Coupon messages"
 msgstr ""
+
+#: includes/product-total.php
+msgid "{quantity}x {price} = {total}"
+msgstr ""
+
+#: includes/product-total.php
+msgid "- {discount} {name}"
+msgstr ""
+
+#: includes/product-total.php
+msgid "Total line"
+msgstr ""
+
+#: includes/product-total.php
+msgid "Discount text"
+msgstr ""
+
+#: includes/product-total.php
+msgid "Product page total"
+msgstr ""

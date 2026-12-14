@@ -44,6 +44,14 @@ add_action( 'admin_init', function () {
 			'sanitize_callback' => array( 'Promo_Controller_Coupons', 'sanitize_messages' ),
 		)
 	);
+	register_setting(
+		'promo_controller_pricing',
+		Promo_Controller_Product_Total::OPTION_FORMATS,
+		array(
+			'type'              => 'array',
+			'sanitize_callback' => array( 'Promo_Controller_Product_Total', 'sanitize_formats' ),
+		)
+	);
 	// Copies the rules of the retired standalone plugin on the first visit.
 	Promo_Controller_Pricing::instance()->get_saved_rules();
 } );
@@ -119,6 +127,7 @@ function promo_controller_pricing_page() {
 
 	echo '<div class="promoctl-pricing-actions"><button type="button" class="button button-secondary" id="promoctl_add_rule">' . esc_html__( 'Add rule', 'promo-controller' ) . '</button></div>';
 	Promo_Controller_Coupons::render_message_fields();
+	Promo_Controller_Product_Total::render_format_fields();
 	submit_button( __( 'Save pricing rules', 'promo-controller' ) );
 
 	echo '<script type="text/template" id="promoctl_rule_template">';
