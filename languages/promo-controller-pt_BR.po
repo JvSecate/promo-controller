@@ -751,3 +751,31 @@ msgstr "Banners promocionais"
 #: includes/admin-pages.php
 msgid "Promo Settings"
 msgstr "Configurações promocionais"
+
+#: includes/coupons.php
+msgid "Exclude dynamic discounts"
+msgstr "Excluir descontos dinâmicos"
+
+#: includes/coupons.php
+msgid "Check this box if the coupon should not be combined with dynamic pricing. It then applies only to items without an active dynamic discount."
+msgstr "Marque esta opção se o cupom não puder ser combinado com a precificação dinâmica. Ele passa a valer apenas para itens sem desconto dinâmico ativo."
+
+#: includes/coupons.php
+msgid "This coupon cannot be combined with the discounts already applied to the items in your cart."
+msgstr "Este cupom não pode ser combinado com os descontos já aplicados aos itens do seu carrinho."
+
+#: includes/coupons.php
+msgid "This coupon was not applied to items that already have a discount."
+msgstr "Este cupom não foi aplicado aos itens que já têm desconto."
+
+#: includes/coupons.php
+msgid "Coupon rejected"
+msgstr "Cupom recusado"
+
+#: includes/coupons.php
+msgid "Coupon partially applied"
+msgstr "Cupom aplicado parcialmente"
+
+#: includes/coupons.php
+msgid "Coupon messages"
+msgstr "Mensagens de cupom"

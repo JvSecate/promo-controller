@@ -717,3 +717,31 @@ msgstr ""
 #: includes/admin-pages.php
 msgid "Promo Settings"
 msgstr ""
+
+#: includes/coupons.php
+msgid "Exclude dynamic discounts"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Check this box if the coupon should not be combined with dynamic pricing. It then applies only to items without an active dynamic discount."
+msgstr ""
+
+#: includes/coupons.php
+msgid "This coupon cannot be combined with the discounts already applied to the items in your cart."
+msgstr ""
+
+#: includes/coupons.php
+msgid "This coupon was not applied to items that already have a discount."
+msgstr ""
+
+#: includes/coupons.php
+msgid "Coupon rejected"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Coupon partially applied"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Coupon messages"
+msgstr ""

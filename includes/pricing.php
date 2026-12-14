@@ -82,28 +82,8 @@ final class Promo_Controller_Pricing {
 			}
 
 			$base_price = $this->get_base_price( $product );
-			$best_price = $base_price;
-			$best_rule  = null;
 
-			foreach ( $rules as $rule ) {
-				if ( ! $this->rule_matches_cart_item( $rule, $cart_item ) ) {
-					continue;
-				}
-
-				$quantity = $this->get_rule_quantity( $rule, $cart, $cart_item );
-				$tier     = $this->find_matching_tier( $rule, $quantity );
-
-				if ( ! $tier ) {
-					continue;
-				}
-
-				$candidate_price = $this->calculate_discounted_price( $base_price, $tier );
-
-				if ( $candidate_price < $best_price ) {
-					$best_price = $candidate_price;
-					$best_rule  = $rule;
-				}
-			}
+			list( $best_price, $best_rule ) = $this->find_best_quantity_discount( $rules, $cart, $cart_item, $base_price );
 
 			if ( null === $best_rule ) {
 				$this->restore_base_price( $product );
@@ -126,31 +106,7 @@ final class Promo_Controller_Pricing {
 		}
 
 		foreach ( $this->get_enabled_rules( 'buy_x_get_y' ) as $rule_index => $rule ) {
-			$grouped_unit_prices = array();
-
-			foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
-				if ( ! $this->rule_matches_cart_item( $rule, $cart_item ) ) {
-					continue;
-				}
-
-				$quantity = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 0;
-				$product  = $cart_item['data'] ?? null;
-
-				if ( ! $quantity || ! $product instanceof WC_Product ) {
-					continue;
-				}
-
-				$unit_price = $this->get_fee_unit_price( $product );
-				$group_key  = $this->buy_x_get_y_group_key( $rule, $cart_item_key, $cart_item );
-
-				if ( ! isset( $grouped_unit_prices[ $group_key ] ) ) {
-					$grouped_unit_prices[ $group_key ] = array();
-				}
-
-				for ( $i = 0; $i < $quantity; $i++ ) {
-					$grouped_unit_prices[ $group_key ][] = $unit_price;
-				}
-			}
+			$grouped_unit_prices = $this->group_buy_x_get_y_unit_prices( $rule, $cart );
 
 			$group_size = $rule['buy_quantity'] + $rule['free_quantity'];
 			$discount   = 0;
@@ -184,6 +140,109 @@ final class Promo_Controller_Pricing {
 				);
 			}
 		}
+	}
+
+	/**
+	 * Keys of the cart items that currently receive a dynamic discount.
+	 * Every line of a qualifying buy X get Y group counts, paid units included.
+	 *
+	 * @return string[]
+	 */
+	public function get_discounted_cart_item_keys( $cart ) {
+		$keys           = array();
+		$quantity_rules = $this->get_enabled_rules( 'quantity_tier' );
+
+		foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+			$product = $cart_item['data'] ?? null;
+
+			if ( ! $product instanceof WC_Product ) {
+				continue;
+			}
+
+			$best = $this->find_best_quantity_discount( $quantity_rules, $cart, $cart_item, $this->get_base_price( $product ) );
+
+			if ( null !== $best[1] ) {
+				$keys[] = (string) $cart_item_key;
+			}
+		}
+
+		foreach ( $this->get_enabled_rules( 'buy_x_get_y' ) as $rule ) {
+			$group_size = $rule['buy_quantity'] + $rule['free_quantity'];
+
+			foreach ( $this->group_buy_x_get_y_unit_prices( $rule, $cart ) as $group_key => $unit_prices ) {
+				if ( count( $unit_prices ) < $group_size || array_sum( $unit_prices ) <= 0 ) {
+					continue;
+				}
+
+				foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+					if ( $this->rule_matches_cart_item( $rule, $cart_item ) && $this->buy_x_get_y_group_key( $rule, $cart_item_key, $cart_item ) === $group_key ) {
+						$keys[] = (string) $cart_item_key;
+					}
+				}
+			}
+		}
+
+		return array_values( array_unique( $keys ) );
+	}
+
+	/**
+	 * @return array{0: float, 1: array|null} Best unit price and the rule giving it.
+	 */
+	private function find_best_quantity_discount( array $rules, $cart, array $cart_item, $base_price ) {
+		$best_price = $base_price;
+		$best_rule  = null;
+
+		foreach ( $rules as $rule ) {
+			if ( ! $this->rule_matches_cart_item( $rule, $cart_item ) ) {
+				continue;
+			}
+
+			$quantity = $this->get_rule_quantity( $rule, $cart, $cart_item );
+			$tier     = $this->find_matching_tier( $rule, $quantity );
+
+			if ( ! $tier ) {
+				continue;
+			}
+
+			$candidate_price = $this->calculate_discounted_price( $base_price, $tier );
+
+			if ( $candidate_price < $best_price ) {
+				$best_price = $candidate_price;
+				$best_rule  = $rule;
+			}
+		}
+
+		return array( $best_price, $best_rule );
+	}
+
+	private function group_buy_x_get_y_unit_prices( array $rule, $cart ) {
+		$grouped_unit_prices = array();
+
+		foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+			if ( ! $this->rule_matches_cart_item( $rule, $cart_item ) ) {
+				continue;
+			}
+
+			$quantity = isset( $cart_item['quantity'] ) ? (int) $cart_item['quantity'] : 0;
+			$product  = $cart_item['data'] ?? null;
+
+			if ( ! $quantity || ! $product instanceof WC_Product ) {
+				continue;
+			}
+
+			$unit_price = $this->get_fee_unit_price( $product );
+			$group_key  = $this->buy_x_get_y_group_key( $rule, $cart_item_key, $cart_item );
+
+			if ( ! isset( $grouped_unit_prices[ $group_key ] ) ) {
+				$grouped_unit_prices[ $group_key ] = array();
+			}
+
+			for ( $i = 0; $i < $quantity; $i++ ) {
+				$grouped_unit_prices[ $group_key ][] = $unit_price;
+			}
+		}
+
+		return $grouped_unit_prices;
 	}
 
 	public function display_cart_item_discount( $item_data, $cart_item ) {

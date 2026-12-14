@@ -36,6 +36,12 @@ Rules are saved in the `promo_controller_pricing_rules` option. On first use the
 
 Rule fields: `enabled`, `type` (`quantity_tier` or `buy_x_get_y`), `label` (customer-facing), `display_title` (text before the colon at cart and checkout), `scope` (`all`, `product` or `category`), `product_ids`, `category_ids`, `quantity_mode` (`line`, `product`, `category` or `cart`). Tier discount types: `percent`, `fixed`, `fixed_price`. Use `"max": 0` for open-ended tiers.
 
+### Coupons
+
+Each coupon has **Exclude dynamic discounts** under Usage restriction. Unchecked (default), the coupon stacks with dynamic pricing. Checked, it applies only to cart items without an active dynamic discount, and is rejected when no item qualifies. Every line of a qualifying buy X get Y group counts as discounted.
+
+The customer messages are editable under **Marketing → Dynamic Pricing**, and filterable with `promo_controller_coupon_message` (arguments: message, key `rejected` or `partial`).
+
 Filter `promo_controller_pricing_rules` changes the normalized rules at runtime.
 
 ## Theme API

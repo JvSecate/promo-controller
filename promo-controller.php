@@ -32,6 +32,7 @@ require_once PROMO_CONTROLLER_DIR . 'includes/admin-pages.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/admin-badges.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/pricing.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/admin-pricing.php';
+require_once PROMO_CONTROLLER_DIR . 'includes/coupons.php';
 
 add_action( 'init', function () {
 	load_plugin_textdomain( 'promo-controller', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
