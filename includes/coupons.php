@@ -9,9 +9,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Promo_Controller_Coupons {
 	const META_EXCLUDE    = '_promoctl_exclude_dynamic_pricing';
+	const META_TAGS       = '_promoctl_product_tags';
+	const META_EXCL_TAGS  = '_promoctl_excluded_product_tags';
 	const OPTION_MESSAGES = 'promo_controller_coupon_messages';
 
 	public static function init() {
+		if ( class_exists( 'WooCommerce' ) ) {
+			add_action( 'woocommerce_coupon_options_usage_restriction', array( __CLASS__, 'render_tag_fields' ), 20, 2 );
+			add_action( 'woocommerce_coupon_options_save', array( __CLASS__, 'save_tag_fields' ), 10, 2 );
+			add_filter( 'woocommerce_coupon_is_valid_for_product', array( __CLASS__, 'is_valid_for_product_tags' ), 20, 4 );
+			add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_tags' ), 15, 3 );
+		}
+
 		// Without this plugin's pricing there is no way to tell which items are discounted.
 		if ( class_exists( 'Store_Dynamic_Pricing' ) || ! class_exists( 'WooCommerce' ) ) {
 			return;
@@ -22,6 +31,81 @@ final class Promo_Controller_Coupons {
 		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_coupon' ), 20, 3 );
 		add_filter( 'woocommerce_coupon_get_items_to_apply', array( __CLASS__, 'filter_items_to_apply' ), 20, 3 );
 		add_action( 'woocommerce_applied_coupon', array( __CLASS__, 'add_partial_notice' ) );
+	}
+
+	public static function render_tag_fields( $coupon_id, $coupon ) {
+		$fields = array(
+			self::META_TAGS      => array( __( 'Product tags', 'promo-controller' ), __( 'The coupon applies only to products with one of these tags.', 'promo-controller' ) ),
+			self::META_EXCL_TAGS => array( __( 'Exclude tags', 'promo-controller' ), __( 'The coupon does not apply to products with one of these tags.', 'promo-controller' ) ),
+		);
+		$tags   = get_terms( array( 'taxonomy' => 'product_tag', 'hide_empty' => false ) );
+
+		foreach ( $fields as $meta => $text ) {
+			$selected = self::tag_ids( $coupon, $meta );
+
+			echo '<p class="form-field"><label for="' . esc_attr( $meta ) . '">' . esc_html( $text[0] ) . '</label>';
+			echo '<select id="' . esc_attr( $meta ) . '" name="' . esc_attr( $meta ) . '[]" class="wc-enhanced-select" multiple="multiple" style="width:50%;" data-placeholder="' . esc_attr__( 'No tags', 'promo-controller' ) . '">';
+
+			if ( ! is_wp_error( $tags ) ) {
+				foreach ( $tags as $tag ) {
+					echo '<option value="' . esc_attr( $tag->term_id ) . '"' . selected( in_array( (int) $tag->term_id, $selected, true ), true, false ) . '>' . esc_html( $tag->name ) . '</option>';
+				}
+			}
+
+			echo '</select>' . wc_help_tip( $text[1] ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+	}
+
+	/** WooCommerce has already checked the nonce and capability. */
+	public static function save_tag_fields( $coupon_id, $coupon ) {
+		foreach ( array( self::META_TAGS, self::META_EXCL_TAGS ) as $meta ) {
+			$ids = isset( $_POST[ $meta ] ) ? array_values( array_filter( array_map( 'absint', (array) wp_unslash( $_POST[ $meta ] ) ) ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$coupon->update_meta_data( $meta, $ids );
+		}
+
+		$coupon->save_meta_data();
+	}
+
+	public static function is_valid_for_product_tags( $valid, $product, $coupon, $values ) {
+		if ( ! $valid || ! $coupon instanceof WC_Coupon || ! $product instanceof WC_Product ) {
+			return $valid;
+		}
+
+		return self::product_matches_tags( $product, $coupon );
+	}
+
+	public static function validate_tags( $valid, $coupon, $discounts ) {
+		$cart = $discounts->get_object();
+		$has  = self::tag_ids( $coupon, self::META_TAGS ) || self::tag_ids( $coupon, self::META_EXCL_TAGS );
+
+		if ( ! $valid || ! $has || ! $cart instanceof WC_Cart || $cart->is_empty() ) {
+			return $valid;
+		}
+
+		foreach ( $cart->get_cart() as $item ) {
+			if ( self::product_matches_tags( $item['data'], $coupon ) ) {
+				return $valid;
+			}
+		}
+
+		throw new Exception( esc_html( $coupon->get_coupon_error( WC_Coupon::E_WC_COUPON_NOT_APPLICABLE ) ), (int) WC_Coupon::E_WC_COUPON_NOT_APPLICABLE );
+	}
+
+	private static function product_matches_tags( $product, $coupon ) {
+		$include  = self::tag_ids( $coupon, self::META_TAGS );
+		$exclude  = self::tag_ids( $coupon, self::META_EXCL_TAGS );
+		$parent   = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+		$product_tags = array_map( 'intval', (array) wc_get_product_term_ids( $parent, 'product_tag' ) );
+
+		if ( $exclude && array_intersect( $exclude, $product_tags ) ) {
+			return false;
+		}
+
+		return ! $include || (bool) array_intersect( $include, $product_tags );
+	}
+
+	private static function tag_ids( $coupon, $meta ) {
+		return $coupon instanceof WC_Coupon ? array_map( 'intval', array_filter( (array) $coupon->get_meta( $meta ) ) ) : array();
 	}
 
 	public static function render_coupon_field( $coupon_id, $coupon ) {

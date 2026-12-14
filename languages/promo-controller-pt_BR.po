@@ -799,3 +799,19 @@ msgstr "Texto do desconto"
 #: includes/product-total.php
 msgid "Product page total"
 msgstr "Total na página do produto"
+
+#: includes/coupons.php
+msgid "The coupon applies only to products with one of these tags."
+msgstr "O cupom vale apenas para produtos com uma destas tags."
+
+#: includes/coupons.php
+msgid "Exclude tags"
+msgstr "Excluir tags"
+
+#: includes/coupons.php
+msgid "The coupon does not apply to products with one of these tags."
+msgstr "O cupom não vale para produtos com uma destas tags."
+
+#: includes/coupons.php
+msgid "No tags"
+msgstr "Nenhuma tag"

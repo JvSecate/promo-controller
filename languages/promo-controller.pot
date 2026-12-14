@@ -765,3 +765,19 @@ msgstr ""
 #: includes/product-total.php
 msgid "Product page total"
 msgstr ""
+
+#: includes/coupons.php
+msgid "The coupon applies only to products with one of these tags."
+msgstr ""
+
+#: includes/coupons.php
+msgid "Exclude tags"
+msgstr ""
+
+#: includes/coupons.php
+msgid "The coupon does not apply to products with one of these tags."
+msgstr ""
+
+#: includes/coupons.php
+msgid "No tags"
+msgstr ""
