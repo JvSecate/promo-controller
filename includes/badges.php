@@ -231,7 +231,7 @@ function promo_controller_right_badge( WC_Product $product ) {
 		$page = $badge['page'];
 		// Without rules the tags decide, with no extra queries.
 		$listed = $page['rules']
-			? in_array( $product->get_id(), promo_controller_page_product_ids( $page ), true )
+			? isset( promo_controller_page_product_set( $page )[ $product->get_id() ] )
 			: (bool) array_intersect( $tags, $page['tags'] );
 		if ( $listed ) {
 			return $badge;
