@@ -163,26 +163,51 @@ function promo_controller_page_data( WP_Post $page ) {
  * @param array $args type: "promo", "collection" or "" for both; active: only pages visible today.
  */
 function promo_controller_get_pages( array $args = array() ) {
+	static $all = null;
+
 	$args += array(
 		'type'   => '',
 		'active' => true,
 	);
 
-	$posts = get_posts( array(
-		'post_type'   => PROMO_CONTROLLER_POST_TYPE,
-		'post_status' => $args['active'] ? 'publish' : array( 'publish', 'draft', 'pending', 'future', 'private' ),
-		'numberposts' => -1,
-		'orderby'     => array(
-			'menu_order' => 'ASC',
-			'title'      => 'ASC',
-		),
-	) );
+	if ( null === $all ) {
+		// Every page of every status, kept until a promo page changes (or the day does, since
+		// start and end dates decide whether a page is active).
+		$key = 'promo_controller_pages_' . get_option( 'promo_controller_pages_version', '1' ) . '_' . current_time( 'Y-m-d' );
+		$all = get_transient( $key );
 
-	$pages = array_map( 'promo_controller_page_data', $posts );
+		if ( ! is_array( $all ) ) {
+			$posts = get_posts( array(
+				'post_type'   => PROMO_CONTROLLER_POST_TYPE,
+				'post_status' => array( 'publish', 'draft', 'pending', 'future', 'private' ),
+				'numberposts' => 200,
+				'orderby'     => array(
+					'menu_order' => 'ASC',
+					'title'      => 'ASC',
+				),
+			) );
+			$all = array_map( 'promo_controller_page_data', $posts );
+			set_transient( $key, $all, DAY_IN_SECONDS );
+		}
+	}
 
-	return array_values( array_filter( $pages, function ( $page ) use ( $args ) {
+	return array_values( array_filter( $all, function ( $page ) use ( $args ) {
 		return ( ! $args['active'] || $page['active'] ) && ( ! $args['type'] || $page['type'] === $args['type'] );
 	} ) );
+}
+
+/** Forget the cached list of promo pages. */
+function promo_controller_pages_changed() {
+	update_option( 'promo_controller_pages_version', (string) microtime( true ) );
+}
+add_action( 'save_post_' . PROMO_CONTROLLER_POST_TYPE, 'promo_controller_pages_changed', 99 );
+add_action( 'update_option_promo_controller_bases', 'promo_controller_pages_changed' );
+foreach ( array( 'deleted_post', 'trashed_post', 'untrashed_post' ) as $promo_controller_hook ) {
+	add_action( $promo_controller_hook, function ( $post_id ) {
+		if ( PROMO_CONTROLLER_POST_TYPE === get_post_type( $post_id ) ) {
+			promo_controller_pages_changed();
+		}
+	} );
 }
 
 /** The seeded outlet page while it is active, otherwise null. */
