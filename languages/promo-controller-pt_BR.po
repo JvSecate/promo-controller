@@ -815,3 +815,7 @@ msgstr "O cupom não vale para produtos com uma destas tags."
 #: includes/coupons.php
 msgid "No tags"
 msgstr "Nenhuma tag"
+
+#: includes/admin-pricing.php
+msgid "Products with one of these tags do not get this rule and do not count toward its quantity."
+msgstr "Produtos com uma destas tags não recebem esta regra e não contam para a quantidade dela."

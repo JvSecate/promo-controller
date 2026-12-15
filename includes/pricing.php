@@ -444,6 +444,7 @@ final class Promo_Controller_Pricing {
 			'product_ids'   => $this->absint_list( $rule['product_ids'] ?? array() ),
 			'category_ids'  => $this->absint_list( $rule['category_ids'] ?? array() ),
 			'quantity_mode' => $quantity_mode,
+			'excluded_tag_ids' => $this->absint_list( $rule['excluded_tag_ids'] ?? array() ),
 		);
 
 		if ( '' === trim( $normalized['label'] ) ) {
@@ -575,7 +576,23 @@ final class Promo_Controller_Pricing {
 		return 'cart';
 	}
 
+	/** True when the item's product has a tag this rule excludes. */
+	private function cart_item_has_excluded_tag( array $rule, array $cart_item ) {
+		$excluded = $rule['excluded_tag_ids'] ?? array();
+		$group_id = $this->cart_item_product_group_id( $cart_item );
+
+		if ( ! $excluded || ! $group_id ) {
+			return false;
+		}
+
+		return (bool) array_intersect( array_map( 'intval', $excluded ), array_map( 'intval', (array) wc_get_product_term_ids( $group_id, 'product_tag' ) ) );
+	}
+
 	private function rule_matches_cart_item( array $rule, array $cart_item ) {
+		if ( $this->cart_item_has_excluded_tag( $rule, $cart_item ) ) {
+			return false;
+		}
+
 		$scope = $rule['scope'] ?? 'all';
 
 		if ( 'all' === $scope ) {
@@ -657,6 +674,7 @@ final class Promo_Controller_Pricing {
 				'scope'         => 'all',
 				'product_ids'   => array(),
 				'category_ids'  => array(),
+				'excluded_tag_ids' => array(),
 				'quantity_mode' => 'line',
 				'tiers'         => array(
 					array(

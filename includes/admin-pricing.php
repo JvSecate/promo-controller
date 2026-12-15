@@ -212,6 +212,10 @@ function promo_controller_pricing_rule_card( array $rule, $index ) {
 				<td><?php promo_controller_pricing_category_select( 'promoctl_categories_' . $index, $option . '[category_ids][]', $rule['category_ids'] ); ?></td>
 			</tr>
 			<tr>
+				<th scope="row"><label for="promoctl_excluded_tags_<?php echo $i; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Exclude tags', 'promo-controller' ); ?></label></th>
+				<td><?php promo_controller_pricing_tag_select( 'promoctl_excluded_tags_' . $index, $option . '[excluded_tag_ids][]', $rule['excluded_tag_ids'] ?? array() ); ?></td>
+			</tr>
+			<tr>
 				<th scope="row"><label for="promoctl_quantity_mode_<?php echo $i; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>"><?php esc_html_e( 'Count quantity by', 'promo-controller' ); ?></label></th>
 				<td><?php
 				promo_controller_pricing_select( 'promoctl_quantity_mode_' . $index, $option . '[quantity_mode]', $rule['quantity_mode'], array(
@@ -296,6 +300,34 @@ function promo_controller_pricing_category_select( $id, $name, array $category_i
 
 	echo '</select>';
 	echo '<p class="promoctl-field-note">' . esc_html__( 'Use this when Apply to is set to Specific categories.', 'promo-controller' ) . '</p>';
+}
+
+function promo_controller_pricing_tag_select( $id, $name, array $tag_ids ) {
+	$terms = get_terms( array(
+		'taxonomy'   => 'product_tag',
+		'hide_empty' => false,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+	) );
+
+	printf(
+		'<select id="%s" class="wc-enhanced-select promoctl-pricing-select" multiple="multiple" name="%s" data-placeholder="%s">',
+		esc_attr( $id ),
+		esc_attr( $name ),
+		esc_attr__( 'No tags', 'promo-controller' )
+	);
+
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $term ) {
+		printf(
+			'<option value="%d" %s>%s</option>',
+			(int) $term->term_id,
+			selected( in_array( (int) $term->term_id, $tag_ids, true ), true, false ),
+			esc_html( $term->name )
+		);
+	}
+
+	echo '</select>';
+	echo '<p class="promoctl-field-note">' . esc_html__( 'Products with one of these tags do not get this rule and do not count toward its quantity.', 'promo-controller' ) . '</p>';
 }
 
 function promo_controller_pricing_tiers_table( $name, array $tiers ) {

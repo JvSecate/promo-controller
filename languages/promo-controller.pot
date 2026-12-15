@@ -781,3 +781,7 @@ msgstr ""
 #: includes/coupons.php
 msgid "No tags"
 msgstr ""
+
+#: includes/admin-pricing.php
+msgid "Products with one of these tags do not get this rule and do not count toward its quantity."
+msgstr ""
