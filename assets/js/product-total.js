@@ -50,9 +50,9 @@
 			} );
 
 			line.textContent = '';
-			line.hidden = ! range;
+			line.hidden = ! range || quantity <= 1;
 
-			if ( ! range ) {
+			if ( ! range || quantity <= 1 ) {
 				return;
 			}
 
