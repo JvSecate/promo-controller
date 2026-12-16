@@ -819,3 +819,28 @@ msgstr "Nenhuma tag"
 #: includes/admin-pricing.php
 msgid "Products with one of these tags do not get this rule and do not count toward its quantity."
 msgstr "Produtos com uma destas tags não recebem esta regra e não contam para a quantidade dela."
+
+msgid "See {name} at {store}. Compare models and prices and choose yours."
+msgstr "Veja {name} na {store}. Compare modelos e preços e escolha o seu."
+
+#. translators: %d: page number
+msgid "Page %d"
+msgstr "Página %d"
+
+msgid "Search engine title"
+msgstr "Título nos buscadores"
+
+msgid "Leave empty to use the page name. The store name is added at the end."
+msgstr "Deixe vazio para usar o nome da página. O nome da loja é adicionado ao final."
+
+msgid "Search engine description"
+msgstr "Descrição nos buscadores"
+
+msgid "Leave empty to use the page text, or the default description from Promo Settings."
+msgstr "Deixe vazio para usar o texto da página ou a descrição padrão das configurações de promoções."
+
+msgid "Default search engine description"
+msgstr "Descrição padrão nos buscadores"
+
+msgid "{name} is the page name; {store} is the store name."
+msgstr "{name} é o nome da página; {store} é o nome da loja."

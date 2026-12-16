@@ -284,12 +284,3 @@ add_filter( 'woocommerce_page_title', function ( $title ) {
 
 	return $page ? $page['title'] : $title;
 } );
-
-add_filter( 'document_title_parts', function ( $parts ) {
-	$page = promo_controller_current_page();
-	if ( $page ) {
-		$parts['title'] = $page['title'];
-	}
-
-	return $parts;
-}, 20 );

@@ -15,7 +15,9 @@ Every screen is under **Marketing** in the WordPress dashboard (WooCommerce Mark
 
 Rules narrow the tagged products, or select on their own when the page has no tags. A product must pass every rule: tag or category (is any of / is none of), price (below / at least, any variation), on sale, discount percentage, in stock, date added. Rules read the product's own regular and sale prices, not discounts applied at runtime by other plugins.
 
-**Marketing → Promo Settings** sets the address base of each page type.
+**Marketing → Promo Settings** sets the address base of each page type and the default search engine description (`{name}`, `{store}`).
+
+Each page has its own search engine title and description. With The SEO Framework, each page also gets its own canonical address, social tags, structured data and sitemap entry.
 
 **Marketing → Promo Banners** lists every banner and category image. The product category screen and the edit screen of registered post types edit the same data.
 

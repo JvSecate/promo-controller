@@ -52,6 +52,19 @@ function promo_controller_page_metabox( $post ) {
 
 	promo_controller_rules_fields( $post );
 
+	printf(
+		'<p><label><strong>%s</strong><br><input type="text" class="large-text" name="promoctl_seo_title" value="%s"></label><br><span class="description">%s</span></p>',
+		esc_html__( 'Search engine title', 'promo-controller' ),
+		esc_attr( get_post_meta( $post->ID, '_promoctl_seo_title', true ) ),
+		esc_html__( 'Leave empty to use the page name. The store name is added at the end.', 'promo-controller' )
+	);
+	printf(
+		'<p><label><strong>%s</strong><br><textarea class="large-text" rows="2" name="promoctl_seo_description">%s</textarea></label><br><span class="description">%s</span></p>',
+		esc_html__( 'Search engine description', 'promo-controller' ),
+		esc_textarea( get_post_meta( $post->ID, '_promoctl_seo_description', true ) ),
+		esc_html__( 'Leave empty to use the page text, or the default description from Promo Settings.', 'promo-controller' )
+	);
+
 	foreach ( array(
 		'start' => __( 'Start date (optional)', 'promo-controller' ),
 		'end'   => __( 'End date (optional, included)', 'promo-controller' ),
@@ -171,6 +184,13 @@ add_action( 'save_post_' . PROMO_CONTROLLER_POST_TYPE, function ( $post_id ) {
 			: delete_post_meta( $post_id, '_promoctl_' . $key );
 	}
 
+	foreach ( array( 'seo_title', 'seo_description' ) as $key ) {
+		$text = isset( $_POST[ 'promoctl_' . $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'promoctl_' . $key ] ) ) : '';
+		$text
+			? update_post_meta( $post_id, '_promoctl_' . $key, wp_slash( $text ) )
+			: delete_post_meta( $post_id, '_promoctl_' . $key );
+	}
+
 	promo_controller_save_page_badge( $post_id, isset( $_POST['promoctl_page_badge'] ) ? (array) wp_unslash( $_POST['promoctl_page_badge'] ) : array() );
 
 	$banners = isset( $_POST['promoctl_banner'] ) ? (array) wp_unslash( $_POST['promoctl_banner'] ) : array();
@@ -230,6 +250,7 @@ function promo_controller_settings_page() {
 	if ( isset( $_POST['promoctl_settings_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['promoctl_settings_nonce'] ) ), 'promoctl_settings' ) ) {
 		$input = isset( $_POST['promoctl_bases'] ) ? (array) wp_unslash( $_POST['promoctl_bases'] ) : array();
 		update_option( 'promo_controller_bases', array_map( 'sanitize_title', $input ) );
+		update_option( 'promo_controller_seo_description', isset( $_POST['promoctl_seo_description'] ) ? sanitize_text_field( wp_unslash( $_POST['promoctl_seo_description'] ) ) : '' );
 		// The new rewrite rules are flushed on the next request.
 		echo '<div class="notice notice-success"><p>' . esc_html__( 'Saved.', 'promo-controller' ) . '</p></div>';
 	}
@@ -249,6 +270,12 @@ function promo_controller_settings_page() {
 			esc_attr( $bases[ $type ] )
 		);
 	}
+	printf(
+		'<tr><th scope="row"><label for="promoctl-seo-description">%s</label></th><td><textarea id="promoctl-seo-description" class="large-text" rows="2" name="promoctl_seo_description">%s</textarea><p class="description">%s</p></td></tr>',
+		esc_html__( 'Default search engine description', 'promo-controller' ),
+		esc_textarea( get_option( 'promo_controller_seo_description', '' ) ?: promo_controller_seo_default_description() ),
+		esc_html__( '{name} is the page name; {store} is the store name.', 'promo-controller' )
+	);
 	echo '</table>';
 	submit_button();
 	echo '</form></div>';
