@@ -51,8 +51,7 @@ function promo_controller_seo_url( array $page ) {
 	return user_trailingslashit( trailingslashit( $page['url'] ) . 'page/' . $paged );
 }
 
-// After SEO plugins, which would answer with the shop's title.
-add_filter( 'pre_get_document_title', function ( $title ) {
+function promo_controller_seo_document_title( $title ) {
 	$page = is_admin() ? null : promo_controller_current_page();
 	if ( ! $page ) {
 		return $title;
@@ -67,7 +66,10 @@ add_filter( 'pre_get_document_title', function ( $title ) {
 	$parts[] = get_bloginfo( 'name' );
 
 	return esc_html( implode( ' - ', $parts ) );
-}, 20 );
+}
+add_filter( 'pre_get_document_title', 'promo_controller_seo_document_title', 20 );
+// The SEO Framework removes every other title filter and offers its own.
+add_filter( 'the_seo_framework_pre_get_document_title', 'promo_controller_seo_document_title' );
 
 // The SEO Framework: every tag it prints about the page.
 add_filter( 'the_seo_framework_meta_render_data', function ( $tags ) {
