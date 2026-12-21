@@ -8,7 +8,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 final class Promo_Controller_Coupons {
-	const META_EXCLUDE    = '_promoctl_exclude_dynamic_pricing';
 	const META_TAGS       = '_promoctl_product_tags';
 	const META_EXCL_TAGS  = '_promoctl_excluded_product_tags';
 	const META_RULES      = '_promoctl_rule_behavior';
@@ -31,11 +30,6 @@ final class Promo_Controller_Coupons {
 			return;
 		}
 
-		add_action( 'woocommerce_coupon_options_usage_restriction', array( __CLASS__, 'render_coupon_field' ), 10, 2 );
-		add_action( 'woocommerce_coupon_options_save', array( __CLASS__, 'save_coupon_field' ), 10, 2 );
-		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_coupon' ), 20, 3 );
-		add_filter( 'woocommerce_coupon_get_items_to_apply', array( __CLASS__, 'filter_items_to_apply' ), 20, 3 );
-		add_action( 'woocommerce_applied_coupon', array( __CLASS__, 'add_partial_notice' ) );
 		add_action( 'woocommerce_coupon_options_usage_restriction', array( __CLASS__, 'render_rule_fields' ), 11, 2 );
 		add_action( 'woocommerce_coupon_options_save', array( __CLASS__, 'save_rule_fields' ), 10, 2 );
 		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_rule_behavior' ), 20, 3 );
@@ -236,73 +230,8 @@ final class Promo_Controller_Coupons {
 		return $coupon instanceof WC_Coupon ? array_map( 'intval', array_filter( (array) $coupon->get_meta( $meta ) ) ) : array();
 	}
 
-	public static function render_coupon_field( $coupon_id, $coupon ) {
-		woocommerce_wp_checkbox( array(
-			'id'          => self::META_EXCLUDE,
-			'label'       => __( 'Exclude dynamic discounts', 'promo-controller' ),
-			'description' => __( 'Check this box if the coupon should not be combined with dynamic pricing. It then applies only to items without an active dynamic discount.', 'promo-controller' ),
-			'value'       => self::excludes_dynamic( $coupon ) ? 'yes' : 'no',
-		) );
-	}
-
-	/** WooCommerce has already checked the nonce and capability. */
-	public static function save_coupon_field( $coupon_id, $coupon ) {
-		$coupon->update_meta_data( self::META_EXCLUDE, isset( $_POST[ self::META_EXCLUDE ] ) ? 'yes' : 'no' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-		$coupon->save_meta_data();
-	}
-
-	public static function validate_coupon( $valid, $coupon, $discounts ) {
-		$cart = $discounts->get_object();
-
-		if ( ! $valid || ! $cart instanceof WC_Cart || $cart->is_empty() || ! self::excludes_dynamic( $coupon ) ) {
-			return $valid;
-		}
-
-		list( $eligible, $discounted ) = self::split_cart( $coupon, $cart );
-
-		if ( $discounted && ! $eligible ) {
-			// WooCommerce shows the exception message to the customer.
-			throw new Exception( esc_html( self::message( 'rejected' ) ), (int) WC_Coupon::E_WC_COUPON_INVALID_FILTERED );
-		}
-
-		return $valid;
-	}
-
-	public static function filter_items_to_apply( $items, $coupon, $discounts ) {
-		$cart = $discounts->get_object();
-
-		if ( ! $cart instanceof WC_Cart || ! self::excludes_dynamic( $coupon ) ) {
-			return $items;
-		}
-
-		$discounted = Promo_Controller_Pricing::instance()->get_discounted_cart_item_keys( $cart );
-
-		return array_filter(
-			$items,
-			static function ( $item ) use ( $discounted ) {
-				return ! in_array( (string) $item->key, $discounted, true );
-			}
-		);
-	}
-
-	public static function add_partial_notice( $code ) {
-		$coupon = new WC_Coupon( $code );
-
-		if ( ! WC()->cart || ! self::excludes_dynamic( $coupon ) ) {
-			return;
-		}
-
-		list( $eligible, $discounted ) = self::split_cart( $coupon, WC()->cart );
-
-		if ( $eligible && $discounted ) {
-			wc_add_notice( esc_html( self::message( 'partial' ) ), 'notice' );
-		}
-	}
-
 	public static function default_messages() {
 		return array(
-			'rejected' => __( 'This coupon cannot be combined with the discounts already applied to the items in your cart.', 'promo-controller' ),
-			'partial'  => __( 'This coupon was not applied to items that already have a discount.', 'promo-controller' ),
 			'blocked'  => __( 'This coupon cannot be used while a discount is active on your cart.', 'promo-controller' ),
 		);
 	}
@@ -328,8 +257,6 @@ final class Promo_Controller_Coupons {
 	public static function render_message_fields() {
 		$saved  = (array) get_option( self::OPTION_MESSAGES, array() );
 		$labels = array(
-			'rejected' => __( 'Coupon rejected', 'promo-controller' ),
-			'partial'  => __( 'Coupon partially applied', 'promo-controller' ),
 			'blocked'  => __( 'Coupon unusable with an active rule', 'promo-controller' ),
 		);
 
@@ -347,29 +274,6 @@ final class Promo_Controller_Coupons {
 		}
 
 		echo '</table>';
-	}
-
-	/**
-	 * Cart items the coupon could use, and whether dynamic pricing discounts any item.
-	 *
-	 * @return array{0: bool, 1: bool} Has an eligible item, has a discounted item.
-	 */
-	private static function split_cart( WC_Coupon $coupon, WC_Cart $cart ) {
-		$discounted = Promo_Controller_Pricing::instance()->get_discounted_cart_item_keys( $cart );
-		$eligible   = false;
-
-		foreach ( $cart->get_cart() as $key => $item ) {
-			if ( ! in_array( (string) $key, $discounted, true ) && ( $coupon->is_valid_for_cart() || $coupon->is_valid_for_product( $item['data'], $item ) ) ) {
-				$eligible = true;
-				break;
-			}
-		}
-
-		return array( $eligible, (bool) $discounted );
-	}
-
-	private static function excludes_dynamic( $coupon ) {
-		return $coupon instanceof WC_Coupon && 'yes' === $coupon->get_meta( self::META_EXCLUDE );
 	}
 }
 

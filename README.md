@@ -46,17 +46,13 @@ Both texts are editable under **Marketing → Dynamic Pricing** (`{quantity}`, `
 
 ### Coupons
 
-Each coupon has **Exclude dynamic discounts** under Usage restriction. Unchecked (default), the coupon stacks with dynamic pricing. Checked, it applies only to cart items without an active dynamic discount, and is rejected when no item qualifies. Every line of a qualifying buy X get Y group counts as discounted.
-
-Each coupon also lists every dynamic pricing rule under Usage restriction, with one choice per rule (default **Stackable**):
+Each coupon lists every dynamic pricing rule under Usage restriction, with one choice per rule (default **Stackable**):
 
 - **Unusable**: the coupon is rejected while the rule is active in the cart.
-- **Replace if higher**: when the coupon discounts more than the rule on the items the rule discounts, the coupon applies and the rule gives no discount. Percentage and fixed product coupons are compared on the original prices of those items; a fixed cart coupon by its amount.
+- **Replace if higher**: when the coupon discounts more than the rule on the items the rule discounts, the coupon applies and the rule gives no discount. The coupon's discount and the rule's discount are compared as money amounts on the original prices of the items the rule discounts (a fixed cart coupon by its amount); the higher one wins.
 - **Stackable**: the coupon and the rule discount apply together.
 
-**Exclude dynamic discounts** is checked on top of these choices.
-
-The customer messages are editable under **Marketing → Dynamic Pricing**, and filterable with `promo_controller_coupon_message` (arguments: message, key `rejected`, `partial` or `blocked`).
+The customer messages are editable under **Marketing → Dynamic Pricing**, and filterable with `promo_controller_coupon_message` (arguments: message, key `blocked`).
 
 Filter `promo_controller_pricing_rules` changes the normalized rules at runtime.
 
