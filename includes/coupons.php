@@ -11,7 +11,12 @@ final class Promo_Controller_Coupons {
 	const META_EXCLUDE    = '_promoctl_exclude_dynamic_pricing';
 	const META_TAGS       = '_promoctl_product_tags';
 	const META_EXCL_TAGS  = '_promoctl_excluded_product_tags';
+	const META_RULES      = '_promoctl_rule_behavior';
 	const OPTION_MESSAGES = 'promo_controller_coupon_messages';
+
+	const BEHAVIOR_STACK    = 'stackable';
+	const BEHAVIOR_UNUSABLE = 'unusable';
+	const BEHAVIOR_REPLACE  = 'replace';
 
 	public static function init() {
 		if ( class_exists( 'WooCommerce' ) ) {
@@ -31,6 +36,129 @@ final class Promo_Controller_Coupons {
 		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_coupon' ), 20, 3 );
 		add_filter( 'woocommerce_coupon_get_items_to_apply', array( __CLASS__, 'filter_items_to_apply' ), 20, 3 );
 		add_action( 'woocommerce_applied_coupon', array( __CLASS__, 'add_partial_notice' ) );
+		add_action( 'woocommerce_coupon_options_usage_restriction', array( __CLASS__, 'render_rule_fields' ), 11, 2 );
+		add_action( 'woocommerce_coupon_options_save', array( __CLASS__, 'save_rule_fields' ), 10, 2 );
+		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_rule_behavior' ), 20, 3 );
+	}
+
+	public static function behaviors() {
+		return array(
+			self::BEHAVIOR_UNUSABLE => __( 'Unusable', 'promo-controller' ),
+			self::BEHAVIOR_REPLACE  => __( 'Replace if higher', 'promo-controller' ),
+			self::BEHAVIOR_STACK    => __( 'Stackable', 'promo-controller' ),
+		);
+	}
+
+	/** Behavior per rule id; a rule without a saved choice is stackable. */
+	private static function rule_behaviors( $coupon ) {
+		$saved = $coupon instanceof WC_Coupon ? $coupon->get_meta( self::META_RULES ) : array();
+
+		return is_array( $saved ) ? $saved : array();
+	}
+
+	/** @return string[] Ids of the rules the coupon treats with the given behavior. */
+	public static function rule_ids_with_behavior( $coupon, $behavior ) {
+		return array_map( 'strval', array_keys( array_filter( self::rule_behaviors( $coupon ), static function ( $value ) use ( $behavior ) {
+			return $value === $behavior;
+		} ) ) );
+	}
+
+	public static function render_rule_fields( $coupon_id, $coupon ) {
+		$rules = Promo_Controller_Pricing::instance()->get_rules();
+
+		if ( ! $rules ) {
+			return;
+		}
+
+		$saved = self::rule_behaviors( $coupon );
+		$tip   = __( 'Unusable: the coupon cannot be used while this rule is active. Replace if higher: when the coupon discounts more than the rule, the coupon applies and the rule discount is dropped. Stackable: the coupon and the rule discount apply together.', 'promo-controller' );
+
+		foreach ( $rules as $rule ) {
+			$id      = $rule['id'];
+			$current = $saved[ $id ] ?? self::BEHAVIOR_STACK;
+			$label   = empty( $rule['enabled'] )
+				/* translators: %s: dynamic pricing rule name. */
+				? sprintf( __( '%s (disabled)', 'promo-controller' ), $rule['label'] )
+				: $rule['label'];
+
+			/* translators: %s: dynamic pricing rule name. */
+			echo '<p class="form-field"><label for="' . esc_attr( self::META_RULES . '_' . $id ) . '">' . esc_html( sprintf( __( 'Dynamic pricing: %s', 'promo-controller' ), $label ) ) . '</label>';
+			echo '<select id="' . esc_attr( self::META_RULES . '_' . $id ) . '" name="' . esc_attr( self::META_RULES . '[' . $id . ']' ) . '" style="width:50%;">';
+
+			foreach ( self::behaviors() as $value => $text ) {
+				echo '<option value="' . esc_attr( $value ) . '"' . selected( $current, $value, false ) . '>' . esc_html( $text ) . '</option>';
+			}
+
+			echo '</select>' . wc_help_tip( $tip ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+	}
+
+	/** WooCommerce has already checked the nonce and capability. */
+	public static function save_rule_fields( $coupon_id, $coupon ) {
+		$posted = isset( $_POST[ self::META_RULES ] ) && is_array( $_POST[ self::META_RULES ] ) ? wp_unslash( $_POST[ self::META_RULES ] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$known  = wp_list_pluck( Promo_Controller_Pricing::instance()->get_rules(), 'id' );
+		$clean  = array();
+
+		foreach ( $posted as $rule_id => $behavior ) {
+			$rule_id  = sanitize_key( $rule_id );
+			$behavior = sanitize_key( $behavior );
+
+			if ( in_array( $rule_id, $known, true ) && in_array( $behavior, array( self::BEHAVIOR_UNUSABLE, self::BEHAVIOR_REPLACE ), true ) ) {
+				$clean[ $rule_id ] = $behavior;
+			}
+		}
+
+		if ( $clean ) {
+			$coupon->update_meta_data( self::META_RULES, $clean );
+		} else {
+			$coupon->delete_meta_data( self::META_RULES );
+		}
+
+		$coupon->save_meta_data();
+	}
+
+	public static function validate_rule_behavior( $valid, $coupon, $discounts ) {
+		$cart = $discounts->get_object();
+		$ids  = self::rule_ids_with_behavior( $coupon, self::BEHAVIOR_UNUSABLE );
+
+		if ( ! $valid || ! $ids || ! $cart instanceof WC_Cart || $cart->is_empty() ) {
+			return $valid;
+		}
+
+		if ( array_intersect_key( array_flip( $ids ), Promo_Controller_Pricing::instance()->get_rule_discounts( $cart ) ) ) {
+			throw new Exception( esc_html( self::message( 'blocked' ) ), (int) WC_Coupon::E_WC_COUPON_INVALID_FILTERED );
+		}
+
+		return $valid;
+	}
+
+	/**
+	 * What the coupon would take off the given items at their original prices.
+	 *
+	 * @param array<string, array{base: float, quantity: int}> $items Cart items keyed by cart item key.
+	 */
+	public static function estimate_discount( WC_Coupon $coupon, array $items, WC_Cart $cart ) {
+		$type   = $coupon->get_discount_type();
+		$amount = (float) $coupon->get_amount();
+		$total  = 0.0;
+		$base   = 0.0;
+		$lines  = $cart->get_cart();
+
+		foreach ( $items as $key => $line ) {
+			if ( ! isset( $lines[ $key ] ) || ( 'fixed_cart' !== $type && ! $coupon->is_valid_for_product( $lines[ $key ]['data'], $lines[ $key ] ) ) ) {
+				continue;
+			}
+
+			$base += $line['base'] * $line['quantity'];
+
+			if ( 'percent' === $type ) {
+				$total += $line['base'] * $line['quantity'] * min( 100, $amount ) / 100;
+			} elseif ( 'fixed_product' === $type ) {
+				$total += min( $amount, $line['base'] ) * $line['quantity'];
+			}
+		}
+
+		return 'fixed_cart' === $type ? min( $amount, $base ) : $total;
 	}
 
 	public static function render_tag_fields( $coupon_id, $coupon ) {
@@ -175,6 +303,7 @@ final class Promo_Controller_Coupons {
 		return array(
 			'rejected' => __( 'This coupon cannot be combined with the discounts already applied to the items in your cart.', 'promo-controller' ),
 			'partial'  => __( 'This coupon was not applied to items that already have a discount.', 'promo-controller' ),
+			'blocked'  => __( 'This coupon cannot be used while a discount is active on your cart.', 'promo-controller' ),
 		);
 	}
 
@@ -201,6 +330,7 @@ final class Promo_Controller_Coupons {
 		$labels = array(
 			'rejected' => __( 'Coupon rejected', 'promo-controller' ),
 			'partial'  => __( 'Coupon partially applied', 'promo-controller' ),
+			'blocked'  => __( 'Coupon unusable with an active rule', 'promo-controller' ),
 		);
 
 		echo '<h2>' . esc_html__( 'Coupon messages', 'promo-controller' ) . '</h2><table class="form-table" role="presentation">';

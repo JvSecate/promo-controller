@@ -785,3 +785,35 @@ msgstr ""
 #: includes/admin-pricing.php
 msgid "Products with one of these tags do not get this rule and do not count toward its quantity."
 msgstr ""
+
+#: includes/coupons.php
+msgid "Unusable"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Replace if higher"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Stackable"
+msgstr ""
+
+#: includes/coupons.php
+msgid "%s (disabled)"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Dynamic pricing: %s"
+msgstr ""
+
+#: includes/coupons.php
+msgid "Unusable: the coupon cannot be used while this rule is active. Replace if higher: when the coupon discounts more than the rule, the coupon applies and the rule discount is dropped. Stackable: the coupon and the rule discount apply together."
+msgstr ""
+
+#: includes/coupons.php
+msgid "This coupon cannot be used while a discount is active on your cart."
+msgstr ""
+
+#: includes/coupons.php
+msgid "Coupon unusable with an active rule"
+msgstr ""

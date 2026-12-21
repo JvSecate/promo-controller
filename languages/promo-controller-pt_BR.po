@@ -844,3 +844,35 @@ msgstr "Descrição padrão nos buscadores"
 
 msgid "{name} is the page name; {store} is the store name."
 msgstr "{name} é o nome da página; {store} é o nome da loja."
+
+#: includes/coupons.php
+msgid "Unusable"
+msgstr "Inutilizável"
+
+#: includes/coupons.php
+msgid "Replace if higher"
+msgstr "Substituir se maior"
+
+#: includes/coupons.php
+msgid "Stackable"
+msgstr "Acumulável"
+
+#: includes/coupons.php
+msgid "%s (disabled)"
+msgstr "%s (desativada)"
+
+#: includes/coupons.php
+msgid "Dynamic pricing: %s"
+msgstr "Precificação dinâmica: %s"
+
+#: includes/coupons.php
+msgid "Unusable: the coupon cannot be used while this rule is active. Replace if higher: when the coupon discounts more than the rule, the coupon applies and the rule discount is dropped. Stackable: the coupon and the rule discount apply together."
+msgstr "Inutilizável: o cupom não pode ser usado enquanto esta regra estiver ativa. Substituir se maior: quando o cupom dá mais desconto que a regra, o cupom é aplicado e o desconto da regra deixa de ser dado. Acumulável: o cupom e o desconto da regra são aplicados juntos."
+
+#: includes/coupons.php
+msgid "This coupon cannot be used while a discount is active on your cart."
+msgstr "Este cupom não pode ser usado enquanto houver um desconto ativo no seu carrinho."
+
+#: includes/coupons.php
+msgid "Coupon unusable with an active rule"
+msgstr "Cupom inutilizável com regra ativa"

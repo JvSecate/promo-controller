@@ -24,6 +24,16 @@ final class Promo_Controller_Pricing {
 	 */
 	private $price_state = array();
 
+	/**
+	 * Rule ids a coupon replaces in the current totals calculation.
+	 *
+	 * @var array<string, true>
+	 */
+	private $suppressed_rules = array();
+
+	/** @var array|null Normalized rules for this request. */
+	private $rules_cache = null;
+
 	public static function instance() {
 		if ( null === self::$instance ) {
 			self::$instance = new self();
@@ -48,6 +58,14 @@ final class Promo_Controller_Pricing {
 		add_action( 'woocommerce_before_calculate_totals', array( $plugin, 'apply_quantity_pricing' ), 20 );
 		add_action( 'woocommerce_cart_calculate_fees', array( $plugin, 'apply_buy_x_get_y_offers' ), 20 );
 		add_filter( 'woocommerce_get_item_data', array( $plugin, 'display_cart_item_discount' ), 10, 2 );
+
+		foreach ( array( 'add_option_', 'update_option_', 'delete_option_' ) as $prefix ) {
+			add_action( $prefix . self::OPTION_RULES, array( $plugin, 'flush_rules_cache' ) );
+		}
+	}
+
+	public function flush_rules_cache() {
+		$this->rules_cache = null;
 	}
 
 	public function legacy_plugin_notice() {
@@ -66,6 +84,8 @@ final class Promo_Controller_Pricing {
 		if ( ! $cart || ! method_exists( $cart, 'get_cart' ) ) {
 			return;
 		}
+
+		$this->suppressed_rules = $this->find_replaced_rules( $cart );
 
 		$rules = $this->get_enabled_rules( 'quantity_tier' );
 
@@ -106,27 +126,7 @@ final class Promo_Controller_Pricing {
 		}
 
 		foreach ( $this->get_enabled_rules( 'buy_x_get_y' ) as $rule_index => $rule ) {
-			$grouped_unit_prices = $this->group_buy_x_get_y_unit_prices( $rule, $cart );
-
-			$group_size = $rule['buy_quantity'] + $rule['free_quantity'];
-			$discount   = 0;
-
-			foreach ( $grouped_unit_prices as $unit_prices ) {
-				$eligible_quantity = count( $unit_prices );
-
-				if ( $eligible_quantity < $group_size ) {
-					continue;
-				}
-
-				$free_quantity = (int) floor( $eligible_quantity / $group_size ) * $rule['free_quantity'];
-
-				if ( $free_quantity <= 0 ) {
-					continue;
-				}
-
-				sort( $unit_prices, SORT_NUMERIC );
-				$discount += array_sum( array_slice( $unit_prices, 0, $free_quantity ) );
-			}
+			$discount = $this->buy_x_get_y_discount( $rule, $cart );
 
 			if ( $discount > 0 ) {
 				// A unique id keeps rules with the same label from being dropped as duplicates.
@@ -140,6 +140,127 @@ final class Promo_Controller_Pricing {
 				);
 			}
 		}
+	}
+
+	private function buy_x_get_y_discount( array $rule, $cart ) {
+		$group_size = $rule['buy_quantity'] + $rule['free_quantity'];
+		$discount   = 0;
+
+		foreach ( $this->group_buy_x_get_y_unit_prices( $rule, $cart ) as $unit_prices ) {
+			$eligible_quantity = count( $unit_prices );
+
+			if ( $eligible_quantity < $group_size ) {
+				continue;
+			}
+
+			$free_quantity = (int) floor( $eligible_quantity / $group_size ) * $rule['free_quantity'];
+
+			if ( $free_quantity <= 0 ) {
+				continue;
+			}
+
+			sort( $unit_prices, SORT_NUMERIC );
+			$discount += array_sum( array_slice( $unit_prices, 0, $free_quantity ) );
+		}
+
+		return $discount;
+	}
+
+	/**
+	 * What each active rule takes off the cart, ignoring any coupon replacing it.
+	 *
+	 * @return array<string, array{amount: float, items: array<string, array{base: float, quantity: int}>}> Keyed by rule id.
+	 */
+	public function get_rule_discounts( $cart ) {
+		$out = array();
+
+		$quantity_rules = $this->get_enabled_rules( 'quantity_tier', true );
+
+		foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+			$product = $cart_item['data'] ?? null;
+
+			if ( ! $quantity_rules || ! $product instanceof WC_Product ) {
+				continue;
+			}
+
+			$base = $this->get_base_price( $product );
+			$best = $this->find_best_quantity_discount( $quantity_rules, $cart, $cart_item, $base );
+
+			if ( null === $best[1] || $base <= $best[0] ) {
+				continue;
+			}
+
+			$id       = $best[1]['id'];
+			$quantity = (int) ( $cart_item['quantity'] ?? 0 );
+
+			$out[ $id ]['amount']                  = ( $out[ $id ]['amount'] ?? 0 ) + ( $base - $best[0] ) * $quantity;
+			$out[ $id ]['items'][ $cart_item_key ] = array( 'base' => $base, 'quantity' => $quantity );
+		}
+
+		foreach ( $this->get_enabled_rules( 'buy_x_get_y', true ) as $rule ) {
+			$discount = $this->buy_x_get_y_discount( $rule, $cart );
+
+			if ( $discount <= 0 ) {
+				continue;
+			}
+
+			$group_size = $rule['buy_quantity'] + $rule['free_quantity'];
+			$out[ $rule['id'] ] = array( 'amount' => $discount, 'items' => array() );
+
+			foreach ( $this->group_buy_x_get_y_unit_prices( $rule, $cart ) as $group_key => $unit_prices ) {
+				if ( count( $unit_prices ) < $group_size ) {
+					continue;
+				}
+
+				foreach ( $cart->get_cart() as $cart_item_key => $cart_item ) {
+					$product = $cart_item['data'] ?? null;
+
+					if ( $product instanceof WC_Product && $this->rule_matches_cart_item( $rule, $cart_item ) && $this->buy_x_get_y_group_key( $rule, $cart_item_key, $cart_item ) === $group_key ) {
+						$out[ $rule['id'] ]['items'][ $cart_item_key ] = array(
+							'base'     => $this->get_base_price( $product ),
+							'quantity' => (int) ( $cart_item['quantity'] ?? 0 ),
+						);
+					}
+				}
+			}
+		}
+
+		return $out;
+	}
+
+	/**
+	 * Rules a coupon replaces: the coupon is set to replace the rule and discounts more than it does.
+	 *
+	 * @return array<string, true>
+	 */
+	private function find_replaced_rules( $cart ) {
+		$replaced = array();
+		$coupons  = array();
+
+		foreach ( (array) $cart->get_applied_coupons() as $code ) {
+			$coupon = new WC_Coupon( $code );
+			$ids    = Promo_Controller_Coupons::rule_ids_with_behavior( $coupon, Promo_Controller_Coupons::BEHAVIOR_REPLACE );
+
+			if ( $ids ) {
+				$coupons[] = array( $coupon, $ids );
+			}
+		}
+
+		if ( ! $coupons ) {
+			return $replaced;
+		}
+
+		$discounts = $this->get_rule_discounts( $cart );
+
+		foreach ( $coupons as list( $coupon, $ids ) ) {
+			foreach ( $ids as $id ) {
+				if ( isset( $discounts[ $id ] ) && Promo_Controller_Coupons::estimate_discount( $coupon, $discounts[ $id ]['items'], $cart ) > $discounts[ $id ]['amount'] ) {
+					$replaced[ $id ] = true;
+				}
+			}
+		}
+
+		return $replaced;
 	}
 
 	/**
@@ -366,12 +487,14 @@ final class Promo_Controller_Pricing {
 		return (float) $product->get_price();
 	}
 
-	private function get_enabled_rules( $type ) {
+	private function get_enabled_rules( $type, $ignore_replaced = false ) {
+		$replaced = $ignore_replaced ? array() : $this->suppressed_rules;
+
 		return array_values(
 			array_filter(
 				$this->get_rules(),
-				static function ( $rule ) use ( $type ) {
-					return ! empty( $rule['enabled'] ) && $rule['type'] === $type;
+				static function ( $rule ) use ( $type, $replaced ) {
+					return ! empty( $rule['enabled'] ) && $rule['type'] === $type && ! isset( $replaced[ $rule['id'] ] );
 				}
 			)
 		);
@@ -394,6 +517,10 @@ final class Promo_Controller_Pricing {
 	}
 
 	public function get_rules( $apply_filter = true ) {
+		if ( $apply_filter && null !== $this->rules_cache ) {
+			return $this->rules_cache;
+		}
+
 		$normalized = array();
 
 		foreach ( $this->get_saved_rules() as $rule ) {
@@ -408,7 +535,9 @@ final class Promo_Controller_Pricing {
 			return $normalized;
 		}
 
-		return apply_filters( 'promo_controller_pricing_rules', $normalized );
+		$this->rules_cache = apply_filters( 'promo_controller_pricing_rules', $normalized );
+
+		return $this->rules_cache;
 	}
 
 	public function normalize_rule( $rule ) {
