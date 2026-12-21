@@ -31,6 +31,9 @@ final class Promo_Controller_Pricing {
 	 */
 	private $suppressed_rules = array();
 
+	/** @var array<string, array|null> Per request results of evaluate_replace_coupon. */
+	private $replace_cache = array();
+
 	/** @var array|null Normalized rules for this request. */
 	private $rules_cache = null;
 
@@ -85,6 +88,7 @@ final class Promo_Controller_Pricing {
 			return;
 		}
 
+		$this->remove_losing_coupons( $cart );
 		$this->suppressed_rules = $this->find_replaced_rules( $cart );
 
 		$rules = $this->get_enabled_rules( 'quantity_tier' );
@@ -226,6 +230,63 @@ final class Promo_Controller_Pricing {
 		}
 
 		return $out;
+	}
+
+	/**
+	 * How a coupon set to replace rules fares against the rules active on the cart.
+	 * A coupon that does not discount more than a rule gives nothing on that rule's items.
+	 *
+	 * @return array{wins: bool, losing_items: string[]}|null Null when the coupon replaces no rule that is active.
+	 */
+	public function evaluate_replace_coupon( WC_Coupon $coupon, $cart ) {
+		$ids = Promo_Controller_Coupons::rule_ids_with_behavior( $coupon, Promo_Controller_Coupons::BEHAVIOR_REPLACE );
+
+		if ( ! $ids || ! $cart instanceof WC_Cart || $cart->is_empty() ) {
+			return null;
+		}
+
+		$signature = $coupon->get_code() . '|' . implode( ',', $ids ) . '|' . md5( wp_json_encode( wp_list_pluck( $cart->get_cart(), 'quantity' ) ) );
+
+		if ( array_key_exists( $signature, $this->replace_cache ) ) {
+			return $this->replace_cache[ $signature ];
+		}
+
+		$discounts = $this->get_rule_discounts( $cart );
+		$wins      = false;
+		$losing    = array();
+		$active    = false;
+
+		foreach ( $ids as $id ) {
+			if ( ! isset( $discounts[ $id ] ) ) {
+				continue;
+			}
+
+			$active = true;
+
+			if ( Promo_Controller_Coupons::estimate_discount( $coupon, $discounts[ $id ]['items'], $cart ) > $discounts[ $id ]['amount'] ) {
+				$wins = true;
+			} else {
+				$losing = array_merge( $losing, array_map( 'strval', array_keys( $discounts[ $id ]['items'] ) ) );
+			}
+		}
+
+		if ( count( $this->replace_cache ) > 50 ) {
+			$this->replace_cache = array();
+		}
+
+		return $this->replace_cache[ $signature ] = $active ? array( 'wins' => $wins, 'losing_items' => $losing ) : null;
+	}
+
+	/** Removes applied coupons that do not discount more than every rule they replace, so they are not used up. */
+	private function remove_losing_coupons( $cart ) {
+		foreach ( (array) $cart->get_applied_coupons() as $code ) {
+			$result = $this->evaluate_replace_coupon( new WC_Coupon( $code ), $cart );
+
+			if ( $result && ! $result['wins'] ) {
+				$cart->remove_coupon( $code );
+				wc_add_notice( Promo_Controller_Coupons::message( 'not_higher' ), 'notice' );
+			}
+		}
 	}
 
 	/**

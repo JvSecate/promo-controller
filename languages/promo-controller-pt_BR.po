@@ -934,3 +934,11 @@ msgid "%s use of this coupon was re-allowed."
 msgid_plural "%s uses of this coupon were re-allowed."
 msgstr[0] "%s uso deste cupom foi liberado."
 msgstr[1] "%s usos deste cupom foram liberados."
+
+#: includes/coupons.php
+msgid "This coupon was not applied because the discount already active on your cart is equal or higher, so the coupon was kept for later."
+msgstr "Este cupom não foi aplicado porque o desconto já ativo no seu carrinho é igual ou maior, então o cupom foi mantido para uso futuro."
+
+#: includes/coupons.php
+msgid "Coupon not higher than the active rule"
+msgstr "Cupom não maior que a regra ativa"

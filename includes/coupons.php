@@ -33,6 +33,8 @@ final class Promo_Controller_Coupons {
 		add_action( 'woocommerce_coupon_options_usage_restriction', array( __CLASS__, 'render_rule_fields' ), 11, 2 );
 		add_action( 'woocommerce_coupon_options_save', array( __CLASS__, 'save_rule_fields' ), 10, 2 );
 		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_rule_behavior' ), 20, 3 );
+		add_filter( 'woocommerce_coupon_is_valid', array( __CLASS__, 'validate_replace_behavior' ), 21, 3 );
+		add_filter( 'woocommerce_coupon_is_valid_for_product', array( __CLASS__, 'is_valid_for_product_replace' ), 25, 4 );
 	}
 
 	public static function behaviors() {
@@ -124,6 +126,34 @@ final class Promo_Controller_Coupons {
 		}
 
 		return $valid;
+	}
+
+	/** A coupon set to replace rules is refused unless it discounts more than one of them. */
+	public static function validate_replace_behavior( $valid, $coupon, $discounts ) {
+		$cart = $discounts->get_object();
+
+		if ( ! $valid || ! $cart instanceof WC_Cart ) {
+			return $valid;
+		}
+
+		$result = Promo_Controller_Pricing::instance()->evaluate_replace_coupon( $coupon, $cart );
+
+		if ( $result && ! $result['wins'] ) {
+			throw new Exception( esc_html( self::message( 'not_higher' ) ), (int) WC_Coupon::E_WC_COUPON_INVALID_FILTERED );
+		}
+
+		return $valid;
+	}
+
+	/** Where the coupon wins on one rule but not another, it gives nothing on the items of the rule it lost to. */
+	public static function is_valid_for_product_replace( $valid, $product, $coupon, $values ) {
+		if ( ! $valid || empty( $values['key'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return $valid;
+		}
+
+		$result = Promo_Controller_Pricing::instance()->evaluate_replace_coupon( $coupon, WC()->cart );
+
+		return $result && in_array( (string) $values['key'], $result['losing_items'], true ) ? false : $valid;
 	}
 
 	/**
@@ -232,7 +262,8 @@ final class Promo_Controller_Coupons {
 
 	public static function default_messages() {
 		return array(
-			'blocked'  => __( 'This coupon cannot be used while a discount is active on your cart.', 'promo-controller' ),
+			'blocked'    => __( 'This coupon cannot be used while a discount is active on your cart.', 'promo-controller' ),
+			'not_higher' => __( 'This coupon was not applied because the discount already active on your cart is equal or higher, so the coupon was kept for later.', 'promo-controller' ),
 		);
 	}
 
@@ -257,7 +288,8 @@ final class Promo_Controller_Coupons {
 	public static function render_message_fields() {
 		$saved  = (array) get_option( self::OPTION_MESSAGES, array() );
 		$labels = array(
-			'blocked'  => __( 'Coupon unusable with an active rule', 'promo-controller' ),
+			'blocked'    => __( 'Coupon unusable with an active rule', 'promo-controller' ),
+			'not_higher' => __( 'Coupon not higher than the active rule', 'promo-controller' ),
 		);
 
 		echo '<h2>' . esc_html__( 'Coupon messages', 'promo-controller' ) . '</h2><table class="form-table" role="presentation">';

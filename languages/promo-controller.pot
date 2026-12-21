@@ -875,3 +875,11 @@ msgid "%s use of this coupon was re-allowed."
 msgid_plural "%s uses of this coupon were re-allowed."
 msgstr[0] ""
 msgstr[1] ""
+
+#: includes/coupons.php
+msgid "This coupon was not applied because the discount already active on your cart is equal or higher, so the coupon was kept for later."
+msgstr ""
+
+#: includes/coupons.php
+msgid "Coupon not higher than the active rule"
+msgstr ""
