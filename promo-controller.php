@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Promo Controller
  * Description: Product badges, promo and collection pages, banners, category images and dynamic pricing for WooCommerce.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Author: Jv Secate
  * Text Domain: promo-controller
  * Domain Path: /languages
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'PROMO_CONTROLLER_VERSION', '0.3.0' );
+define( 'PROMO_CONTROLLER_VERSION', '0.4.0' );
 define( 'PROMO_CONTROLLER_FILE', __FILE__ );
 // WooCommerce's Marketing menu.
 define( 'PROMO_CONTROLLER_MENU_PARENT', 'woocommerce-marketing' );
@@ -34,6 +34,7 @@ require_once PROMO_CONTROLLER_DIR . 'includes/admin-badges.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/pricing.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/admin-pricing.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/coupons.php';
+require_once PROMO_CONTROLLER_DIR . 'includes/coupon-usage.php';
 require_once PROMO_CONTROLLER_DIR . 'includes/product-total.php';
 
 add_action( 'init', function () {

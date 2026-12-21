@@ -876,3 +876,61 @@ msgstr "Este cupom não pode ser usado enquanto houver um desconto ativo no seu 
 #: includes/coupons.php
 msgid "Coupon unusable with an active rule"
 msgstr "Cupom inutilizável com regra ativa"
+
+#: includes/coupon-usage.php
+msgid "Usage by customer"
+msgstr "Uso por cliente"
+
+#: includes/coupon-usage.php
+msgid "This coupon has not been used by anyone yet."
+msgstr "Este cupom ainda não foi usado por ninguém."
+
+#: includes/coupon-usage.php
+msgid "Re-allowing a customer removes their uses of this coupon and lowers the coupon total usage count by the same amount."
+msgstr "Liberar um cliente remove os usos dele deste cupom e diminui o total de usos do cupom na mesma quantidade."
+
+#: includes/coupon-usage.php
+msgid "Customer"
+msgstr "Cliente"
+
+#: includes/coupon-usage.php
+msgid "Uses"
+msgstr "Usos"
+
+#: includes/coupon-usage.php
+msgid "Deleted user #%s"
+msgstr "Usuário excluído #%s"
+
+#: includes/coupon-usage.php
+msgid "(guest)"
+msgstr "(visitante)"
+
+#: includes/coupon-usage.php
+msgid "Re-allow one use"
+msgstr "Liberar um uso"
+
+#: includes/coupon-usage.php
+msgid "Re-allow all uses"
+msgstr "Liberar todos os usos"
+
+#: includes/coupon-usage.php
+msgid "Showing %1$s of %2$s customers."
+msgstr "Exibindo %1$s de %2$s clientes."
+
+#: includes/coupon-usage.php
+msgid "Re-allow by user ID or email"
+msgstr "Liberar por ID de usuário ou e-mail"
+
+#: includes/coupon-usage.php
+msgid "You are not allowed to edit this coupon."
+msgstr "Você não tem permissão para editar este cupom."
+
+#: includes/coupon-usage.php
+msgid "No matching customer was found for this coupon."
+msgstr "Nenhum cliente correspondente foi encontrado neste cupom."
+
+#: includes/coupon-usage.php
+msgid "%s use of this coupon was re-allowed."
+msgid_plural "%s uses of this coupon were re-allowed."
+msgstr[0] "%s uso deste cupom foi liberado."
+msgstr[1] "%s usos deste cupom foram liberados."

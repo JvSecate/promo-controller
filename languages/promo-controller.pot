@@ -817,3 +817,61 @@ msgstr ""
 #: includes/coupons.php
 msgid "Coupon unusable with an active rule"
 msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Usage by customer"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "This coupon has not been used by anyone yet."
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Re-allowing a customer removes their uses of this coupon and lowers the coupon total usage count by the same amount."
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Customer"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Uses"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Deleted user #%s"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "(guest)"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Re-allow one use"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Re-allow all uses"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Showing %1$s of %2$s customers."
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "Re-allow by user ID or email"
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "You are not allowed to edit this coupon."
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "No matching customer was found for this coupon."
+msgstr ""
+
+#: includes/coupon-usage.php
+msgid "%s use of this coupon was re-allowed."
+msgid_plural "%s uses of this coupon were re-allowed."
+msgstr[0] ""
+msgstr[1] ""
