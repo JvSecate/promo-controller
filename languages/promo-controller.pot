@@ -827,7 +827,7 @@ msgid "This coupon has not been used by anyone yet."
 msgstr ""
 
 #: includes/coupon-usage.php
-msgid "Re-allowing a customer removes their uses of this coupon and lowers the coupon total usage count by the same amount."
+msgid "Re-allowing a customer removes their uses from the list of users of this coupon, so they can use it again. The coupon total usage count is not changed."
 msgstr ""
 
 #: includes/coupon-usage.php

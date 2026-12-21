@@ -75,7 +75,7 @@ final class Promo_Controller_Coupon_Usage {
 			}
 		}
 
-		echo '<p>' . esc_html__( 'Re-allowing a customer removes their uses of this coupon and lowers the coupon total usage count by the same amount.', 'promo-controller' ) . '</p>';
+		echo '<p>' . esc_html__( 'Re-allowing a customer removes their uses from the list of users of this coupon, so they can use it again. The coupon total usage count is not changed.', 'promo-controller' ) . '</p>';
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Customer', 'promo-controller' ) . '</th><th>' . esc_html__( 'Uses', 'promo-controller' ) . '</th><th></th></tr></thead><tbody>';
 
 		foreach ( $shown as $customer => $count ) {
@@ -151,13 +151,22 @@ final class Promo_Controller_Coupon_Usage {
 			}
 
 			if ( $count ) {
-				$store = $coupon->get_data_store();
+				global $wpdb;
 
-				for ( $i = 0; $i < $count; $i++ ) {
-					$store->decrease_usage_count( $coupon, $key );
+				// One meta row per use; delete only the requested number of them.
+				$meta_ids = $wpdb->get_col( $wpdb->prepare(
+					"SELECT meta_id FROM {$wpdb->postmeta} WHERE post_id = %d AND meta_key = '_used_by' AND meta_value = %s ORDER BY meta_id LIMIT %d",
+					$coupon_id,
+					$key,
+					$count
+				) );
+
+				foreach ( $meta_ids as $meta_id ) {
+					if ( delete_metadata_by_mid( 'post', (int) $meta_id ) ) {
+						++$released;
+					}
 				}
 
-				$released = $count;
 				clean_post_cache( $coupon_id );
 			}
 		}

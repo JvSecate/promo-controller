@@ -886,8 +886,8 @@ msgid "This coupon has not been used by anyone yet."
 msgstr "Este cupom ainda não foi usado por ninguém."
 
 #: includes/coupon-usage.php
-msgid "Re-allowing a customer removes their uses of this coupon and lowers the coupon total usage count by the same amount."
-msgstr "Liberar um cliente remove os usos dele deste cupom e diminui o total de usos do cupom na mesma quantidade."
+msgid "Re-allowing a customer removes their uses from the list of users of this coupon, so they can use it again. The coupon total usage count is not changed."
+msgstr "Liberar um cliente remove os usos dele da lista de usuários deste cupom, para que ele possa usá-lo novamente. O total de usos do cupom não é alterado."
 
 #: includes/coupon-usage.php
 msgid "Customer"

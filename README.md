@@ -56,7 +56,7 @@ The customer messages are editable under **Marketing → Dynamic Pricing**, and 
 
 #### Re-allow a coupon for a customer
 
-The coupon edit screen has a **Usage by customer** box listing everyone who used the coupon (registered users and guest emails) with their number of uses. **Re-allow one use** or **Re-allow all uses** removes those uses from the coupon's *Used by* list and lowers the coupon's total usage count by the same amount. A customer can also be released by typing a user ID or email. Requires the permission to edit the coupon.
+The coupon edit screen has a **Usage by customer** box listing everyone who used the coupon (registered users and guest emails) with their number of uses. **Re-allow one use** or **Re-allow all uses** removes those uses from the coupon's *Used by* list so the customer can use it again. The coupon's total usage count is not changed. A customer can also be released by typing a user ID or email. Requires the permission to edit the coupon.
 
 Filter `promo_controller_pricing_rules` changes the normalized rules at runtime.
 
