@@ -13,6 +13,9 @@ final class Promo_Controller_Coupon_Usage {
 	const NOTICE_ARG = 'promoctl_reallow';
 	const MAX_ROWS   = 200;
 
+	/** @var string[] Forms printed after the coupon form; the coupon screen is already inside a form. */
+	private static $forms = array();
+
 	public static function init() {
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			return;
@@ -20,6 +23,7 @@ final class Promo_Controller_Coupon_Usage {
 
 		add_action( 'add_meta_boxes_shop_coupon', array( __CLASS__, 'add_meta_box' ) );
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'handle' ) );
+		add_action( 'admin_footer', array( __CLASS__, 'print_forms' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
 	}
 
@@ -46,14 +50,23 @@ final class Promo_Controller_Coupon_Usage {
 		return $counts;
 	}
 
+	/** Forms are printed outside the coupon form (see print_forms); buttons and fields point to them. */
 	private static function action_form( $coupon_id, $customer, $mode, $label, $class = 'button' ) {
-		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline;">'
+		$id = 'promoctl-reallow-' . count( self::$forms );
+
+		self::$forms[] = '<form id="' . esc_attr( $id ) . '" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
 			. '<input type="hidden" name="coupon_id" value="' . esc_attr( $coupon_id ) . '">'
 			. '<input type="hidden" name="customer" value="' . esc_attr( $customer ) . '">'
 			. '<input type="hidden" name="mode" value="' . esc_attr( $mode ) . '">'
-			. wp_nonce_field( self::NONCE . '_' . $coupon_id, '_wpnonce', true, false )
-			. '<button type="submit" class="' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button></form>';
+			. '<input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( self::NONCE . '_' . $coupon_id ) ) . '">'
+			. '</form>';
+
+		return '<button type="submit" form="' . esc_attr( $id ) . '" class="' . esc_attr( $class ) . '">' . esc_html( $label ) . '</button>';
+	}
+
+	public static function print_forms() {
+		echo implode( '', self::$forms ); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
 	public static function render( $post ) {
@@ -66,7 +79,7 @@ final class Promo_Controller_Coupon_Usage {
 		}
 
 		$shown = array_slice( $usage, 0, self::MAX_ROWS, true );
-		$ids   = array_filter( array_keys( $shown ), 'ctype_digit' );
+		$ids   = array_filter( array_map( 'strval', array_keys( $shown ) ), 'ctype_digit' );
 		$users = array();
 
 		if ( $ids ) {
@@ -109,14 +122,16 @@ final class Promo_Controller_Coupon_Usage {
 		}
 
 		// Release a customer by user ID or email, including ones beyond the list.
-		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:12px;">'
+		self::$forms[] = '<form id="promoctl-reallow-manual" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">'
 			. '<input type="hidden" name="action" value="' . esc_attr( self::ACTION ) . '">'
 			. '<input type="hidden" name="coupon_id" value="' . esc_attr( $post->ID ) . '">'
 			. '<input type="hidden" name="mode" value="all">'
-			. wp_nonce_field( self::NONCE . '_' . $post->ID, '_wpnonce', true, false )
-			. '<label for="promoctl_reallow_customer"><strong>' . esc_html__( 'Re-allow by user ID or email', 'promo-controller' ) . '</strong></label> '
-			. '<input type="text" id="promoctl_reallow_customer" name="customer" class="regular-text" required> '
-			. '<button type="submit" class="button">' . esc_html__( 'Re-allow all uses', 'promo-controller' ) . '</button></form>'; // phpcs:ignore WordPress.Security.EscapeOutput
+			. '<input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( self::NONCE . '_' . $post->ID ) ) . '">'
+			. '</form>';
+
+		echo '<p style="margin-top:12px;"><label for="promoctl_reallow_customer"><strong>' . esc_html__( 'Re-allow by user ID or email', 'promo-controller' ) . '</strong></label> '
+			. '<input type="text" id="promoctl_reallow_customer" name="customer" form="promoctl-reallow-manual" class="regular-text" required> '
+			. '<button type="submit" form="promoctl-reallow-manual" class="button">' . esc_html__( 'Re-allow all uses', 'promo-controller' ) . '</button></p>'; // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
 	public static function handle() {
