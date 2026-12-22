@@ -156,9 +156,13 @@ final class Promo_Controller_Coupon_Usage {
 			$usage = self::usage( $coupon );
 			$count = 0;
 
+			// Customers with an account are stored by user ID, so an email also matches the account that owns it.
+			$account = is_email( $customer ) ? get_user_by( 'email', $customer ) : false;
+			$account = $account ? (string) $account->ID : '';
+
 			// Emails are stored as typed at checkout, so match them regardless of case.
 			foreach ( $usage as $stored => $uses ) {
-				if ( (string) $stored === $customer || ( is_email( $customer ) && strtolower( (string) $stored ) === $customer ) ) {
+				if ( (string) $stored === $customer || ( '' !== $account && (string) $stored === $account ) || ( is_email( $customer ) && strtolower( (string) $stored ) === $customer ) ) {
 					$count = $all ? $uses : 1;
 					$key   = (string) $stored;
 					break;
