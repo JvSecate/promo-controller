@@ -153,7 +153,8 @@ final class Promo_Controller_Coupons {
 
 		$result = Promo_Controller_Pricing::instance()->evaluate_replace_coupon( $coupon, WC()->cart );
 
-		return $result && in_array( (string) $values['key'], $result['losing_items'], true ) ? false : $valid;
+		// A coupon that loses everywhere is refused with its own message by validate_replace_behavior.
+		return $result && $result['wins'] && in_array( (string) $values['key'], $result['losing_items'], true ) ? false : $valid;
 	}
 
 	/**

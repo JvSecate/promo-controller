@@ -34,6 +34,8 @@ final class Promo_Controller_Pricing {
 	/** @var array<string, array|null> Per request results of evaluate_replace_coupon. */
 	private $replace_cache = array();
 
+	private $evaluating_coupon = false;
+
 	/** @var array|null Normalized rules for this request. */
 	private $rules_cache = null;
 
@@ -68,7 +70,8 @@ final class Promo_Controller_Pricing {
 	}
 
 	public function flush_rules_cache() {
-		$this->rules_cache = null;
+		$this->rules_cache   = null;
+		$this->replace_cache = array();
 	}
 
 	public function legacy_plugin_notice() {
@@ -241,7 +244,8 @@ final class Promo_Controller_Pricing {
 	public function evaluate_replace_coupon( WC_Coupon $coupon, $cart ) {
 		$ids = Promo_Controller_Coupons::rule_ids_with_behavior( $coupon, Promo_Controller_Coupons::BEHAVIOR_REPLACE );
 
-		if ( ! $ids || ! $cart instanceof WC_Cart || $cart->is_empty() ) {
+		// Estimating the coupon asks WooCommerce which items it is valid for, which comes back here.
+		if ( ! $ids || $this->evaluating_coupon || ! $cart instanceof WC_Cart || $cart->is_empty() ) {
 			return null;
 		}
 
@@ -251,10 +255,11 @@ final class Promo_Controller_Pricing {
 			return $this->replace_cache[ $signature ];
 		}
 
-		$discounts = $this->get_rule_discounts( $cart );
-		$wins      = false;
-		$losing    = array();
-		$active    = false;
+		$this->evaluating_coupon = true;
+		$discounts               = $this->get_rule_discounts( $cart );
+		$wins                    = false;
+		$losing                  = array();
+		$active                  = false;
 
 		foreach ( $ids as $id ) {
 			if ( ! isset( $discounts[ $id ] ) ) {
@@ -269,6 +274,8 @@ final class Promo_Controller_Pricing {
 				$losing = array_merge( $losing, array_map( 'strval', array_keys( $discounts[ $id ]['items'] ) ) );
 			}
 		}
+
+		$this->evaluating_coupon = false;
 
 		if ( count( $this->replace_cache ) > 50 ) {
 			$this->replace_cache = array();
